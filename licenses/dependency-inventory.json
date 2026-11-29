@@ -207,7 +207,7 @@
   {
     "ecosystem": "python",
     "name": "opentelemetry-api",
-    "version": "1.45.1",
+    "version": "1.45.2",
     "license": "Apache-2.0",
     "notices": [
       "licenses/python/opentelemetry-api/48-LICENSE.txt"
@@ -216,7 +216,7 @@
   {
     "ecosystem": "python",
     "name": "opentelemetry-exporter-http-transport",
-    "version": "0.66b1",
+    "version": "0.66b2",
     "license": "Apache-2.0",
     "notices": [
       "licenses/python/opentelemetry-exporter-http-transport/12-LICENSE.txt"
@@ -225,7 +225,7 @@
   {
     "ecosystem": "python",
     "name": "opentelemetry-exporter-otlp-common",
-    "version": "0.66b1",
+    "version": "0.66b2",
     "license": "Apache-2.0",
     "notices": [
       "licenses/python/opentelemetry-exporter-otlp-common/11-LICENSE.txt"
@@ -234,7 +234,7 @@
   {
     "ecosystem": "python",
     "name": "opentelemetry-exporter-otlp-proto-common",
-    "version": "1.45.1",
+    "version": "1.45.2",
     "license": "Apache-2.0",
     "notices": [
       "licenses/python/opentelemetry-exporter-otlp-proto-common/15-LICENSE.txt"
@@ -243,7 +243,7 @@
   {
     "ecosystem": "python",
     "name": "opentelemetry-exporter-otlp-proto-http",
-    "version": "1.45.1",
+    "version": "1.45.2",
     "license": "Apache-2.0",
     "notices": [
       "licenses/python/opentelemetry-exporter-otlp-proto-http/14-LICENSE.txt"
@@ -252,7 +252,7 @@
   {
     "ecosystem": "python",
     "name": "opentelemetry-proto",
-    "version": "1.45.1",
+    "version": "1.45.2",
     "license": "Apache-2.0",
     "notices": [
       "licenses/python/opentelemetry-proto/45-LICENSE.txt"
@@ -261,7 +261,7 @@
   {
     "ecosystem": "python",
     "name": "opentelemetry-sdk",
-    "version": "1.45.1",
+    "version": "1.45.2",
     "license": "Apache-2.0",
     "notices": [
       "licenses/python/opentelemetry-sdk/71-LICENSE.txt"
@@ -270,7 +270,7 @@
   {
     "ecosystem": "python",
     "name": "opentelemetry-semantic-conventions",
-    "version": "0.66b1",
+    "version": "0.66b2",
     "license": "Apache-2.0",
     "notices": [
       "licenses/python/opentelemetry-semantic-conventions/133-LICENSE.txt"

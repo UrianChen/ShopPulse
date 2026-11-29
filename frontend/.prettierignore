@@ -6,3 +6,4 @@ package-lock.json
 src/lib/schema.ts
 openapi.json
 src/test/api.json
+e2e/.auth

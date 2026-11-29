@@ -129,7 +129,8 @@ def test_cancel_fences_old_worker_retry_bound_and_audit(api_client, db, workspac
     job.attempt = 3
     db.commit()
     assert api_client.post(path + "/retry").status_code == 409
-    assert len(api_client.get("/api/v1/operations/audit").json()["data"]) == 2
+    entries = api_client.get("/api/v1/operations/audit").json()["data"]
+    assert len([e for e in entries if e["action"] != "user.signed_in"]) == 2
 
 
 def test_settings_revision_freezes_old_data_and_changes_new_import(

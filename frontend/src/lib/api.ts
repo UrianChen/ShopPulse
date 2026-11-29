@@ -10,6 +10,13 @@ export class ApiError extends Error {
   }
 }
 
+let onSignedOut: (() => void) | undefined;
+
+/** Called when the server says the session is gone, so the app can show the sign-in page. */
+export function setSignedOutHandler(handler: (() => void) | undefined) {
+  onSignedOut = handler;
+}
+
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   if (options.body && !(options.body instanceof FormData))
@@ -19,7 +26,8 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     response = await fetch(`/api/v1${path}`, {
       ...options,
       headers,
-      credentials: 'omit',
+      // The session cookie is HttpOnly and same-origin only.
+      credentials: 'same-origin',
       signal: options.signal ?? AbortSignal.timeout(15000),
     });
   } catch {
@@ -28,6 +36,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   if (response.status === 204) return undefined as T;
   const body = await response.json().catch(() => null);
   if (!response.ok) {
+    if (response.status === 401 && body?.error?.code === 'AUTH_REQUIRED') onSignedOut?.();
     throw new ApiError(
       response.status,
       body?.error?.code ?? 'SERVER_ERROR',

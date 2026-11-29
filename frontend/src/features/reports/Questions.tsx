@@ -8,7 +8,7 @@ import { message, t, useLanguage } from '../../lib/i18n';
 import { anyActive, keys, pollWhile, POLL } from '../../lib/queries';
 import type { Paged, QuestionInput } from '../../lib/types';
 import { Advice, Sentences } from './Advice';
-import { modes, states, suggestedLink } from './labels';
+import { errorText, modes, states, suggestedLink } from './labels';
 import type { Message, OnEvidence } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
@@ -33,7 +33,12 @@ function AnswerView({
     <>
       <p className={cx(ui.formHint, forms.formHint)}>
         {t(modes[answer.generation_mode])}
-        {answer.error_code && ` · ${answer.error_code}`}
+        {answer.error_code && (
+          <>
+            {' · '}
+            <span title={answer.error_code}>{errorText(answer.error_code)}</span>
+          </>
+        )}
       </p>
       {answer.message && <p>{message(answer.message)}</p>}
       {answer.kind === 'clarify' && !!answer.options?.length && (

@@ -804,8 +804,50 @@ def test_rejected_free_text_names_the_word_and_the_prompt_states_the_limits():
     ctx = {"entities": []}
     for text, word in (("Both are low-sample SKUs", "SKU"), ("Small one-off cases", "one")):
         assert f'found "{word}"' in free_text_issues(text, "t", ctx)[0]["hint"]
-    assert "found a digit" in free_text_issues("Up 12 points", "t", ctx)[0]["hint"]
+    assert 'found "1"' in free_text_issues("Up 12 points", "t", ctx)[0]["hint"]
     common = load(PROMPT_VERSION, "common")
     assert (
         '"one-off"' in common and 'the word "SKU"' in common and "at most four bindings" in common
+    )
+
+
+def test_follow_up_grammar_accepts_plain_chinese_and_points_to_bindable_paths():
+    # A real follow-up on estimated margin failed: "一致" and "核对一遍" read as numbers, the
+    # previous period's quality count was not bindable, and binding explain_metric's "label"
+    # got no hint towards "metric".
+    from app.reports.grammar import path_hint, render_value, rule_for
+
+    ctx = {"entities": []}
+    for text in ("两期口径一致", "逐一核对一遍退货记录", "需要进一步确认"):
+        if "两" in text:
+            assert 'found "两"' in free_text_issues(text, "t", ctx)[0]["hint"]
+        else:
+            assert free_text_issues(text, "t", ctx) == []
+    assert 'found "三"' in free_text_issues("涉及三个商品", "t", ctx)[0]["hint"]
+    for period in ("current", "previous"):
+        assert rule_for("calculate_metrics", f"{period}.quality.estimated_restock_rows") == (
+            "count",
+            None,
+        )
+        assert rule_for("calculate_metrics", f"{period}.quality.estimated_restock_paid_minor")
+    assert rule_for("calculate_metrics", "current.quality.refund_allocated") is None
+    explain = {
+        "tool": "explain_metric",
+        "payload": {"metric": "gross_profit", "label": "商品毛利", "definition": "…", "unit": "x"},
+    }
+    assert "bindable paths include: label, metric" in path_hint(explain, "unit", "not bindable")
+    # The metric name explain_metric returns binds directly, and only as a known metric name.
+    assert rule_for("explain_metric", "label") == ("label:metric_name", None)
+    zh = {"language": "zh"}
+    assert render_value("label:metric_name", "商品毛利", "label", zh) == "商品毛利"
+    with pytest.raises(ValueError):
+        render_value("label:metric_name", "任意文字", "label", zh)
+
+
+def test_chinese_sentences_drop_spaces_between_characters_only():
+    from app.reports.grammar import CJK_GAP
+
+    rendered = "退款占比的走势为 上升，规则 退款占比偏高 状态为 已触发，金额为 USD 23,780.74 。"
+    assert CJK_GAP.sub("", rendered) == (
+        "退款占比的走势为上升，规则退款占比偏高状态为已触发，金额为 USD 23,780.74 。"
     )

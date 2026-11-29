@@ -29,8 +29,8 @@ describe('evidence-bound sentences', () => {
         onEvidence={open}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: '查看证据' }));
-    fireEvent.click(screen.getByRole('button', { name: '证据 2' }));
+    fireEvent.click(screen.getByRole('button', { name: '数字来源' }));
+    fireEvent.click(screen.getByRole('button', { name: '数字来源 2' }));
     expect(open.mock.calls).toEqual([['a'], ['c']]);
   });
 
@@ -42,7 +42,7 @@ describe('evidence-bound sentences', () => {
       '退款集中在单个商品上。',
     );
     expect(screen.getByText('待验证假设').parentElement).toHaveTextContent('可能与质量问题有关');
-    fireEvent.click(screen.getByRole('button', { name: '查看检验' }));
+    fireEvent.click(screen.getByRole('button', { name: '查看依据' }));
     expect(open).toHaveBeenCalledWith('ev-verdict');
     expect(screen.getByText(/验证指标：累计退款占比/)).toBeInTheDocument();
   });
@@ -58,11 +58,11 @@ describe('hypothesis tests', () => {
       '已被排除',
       '无法判断',
     ]);
-    expect(rows[0]).toHaveTextContent('服务端提出');
+    expect(rows[0]).toHaveTextContent('系统检查');
     // Estimated values are marked in the sentence itself; the row notes the test used them.
-    expect(rows[1]).toHaveTextContent('模型提出 · 第 1 轮 · 基于估算值');
+    expect(rows[1]).toHaveTextContent('AI 提出 · 用到估算数字');
     expect(rows[1]).not.toHaveTextContent('（估算）');
-    expect(rows[2]).toHaveTextContent('模型提出 · 第 2 轮 · 订单样本偏少');
+    expect(rows[2]).toHaveTextContent('AI 提出 · 订单样本偏少');
     expect(within(ruled).getByRole('listitem')).toHaveTextContent('数据不支持该解释。');
   });
 
@@ -98,9 +98,13 @@ describe('hypothesis tests', () => {
         onEvidence={open}
       />,
     );
-    expect(screen.getByText('数据支持')).toBeInTheDocument();
-    expect(screen.getByText('份额不低于 0.5')).toBeInTheDocument();
-    expect(screen.getByText(/退款拆解 · A · metrics.refund_amount = ¥100.00/)).toBeInTheDocument();
+    expect(screen.getAllByText('数据支持').length).toBeGreaterThan(0);
+    // The rule and the numbers read as sentences; field paths stay in the technical details.
+    expect(
+      screen.getByText('退款拆解：A 支付订单累计退款 占 全部 的比例不低于 50% 时成立'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('¥100.00')).toBeInTheDocument();
+    expect(screen.queryByText(/metrics\.refund_amount/)).not.toBeInTheDocument();
     expect(screen.getByText('80.00%')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '查看检验数据' }));
     expect(open).toHaveBeenCalledWith('ev-refunds');

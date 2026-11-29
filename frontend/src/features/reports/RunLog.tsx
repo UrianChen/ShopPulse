@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ErrorNotice } from '../../components/ErrorNotice';
 import { t, useLanguage } from '../../lib/i18n';
-import { stepText } from './labels';
+import { errorText, states, stepText } from './labels';
 import type { Run, Step } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
@@ -52,6 +52,9 @@ export function RunLog({
   return (
     <section className={cx(css.panel, ui.panel, css.reportRun)}>
       <h2>{t('运行记录')}</h2>
+      <p className={cx(ui.formHint, forms.formHint)}>
+        {t('技术记录：AI 分析的每一步，供排查问题时查看。')}
+      </p>
       <ErrorNotice error={error} />
       {runs?.map(run => {
         const active = run.id === activeRun?.id;
@@ -59,7 +62,8 @@ export function RunLog({
         return (
           <details key={run.id} open={active}>
             <summary>
-              {run.id.slice(0, 8)} · {run.status} {run.error_code && `· ${run.error_code}`}
+              {t(states[run.status] ?? run.status)} · {run.id.slice(0, 8)}
+              {run.error_code && ` · ${errorText(run.error_code)}`}
             </summary>
             <ol className={css.trajectory} aria-live={active ? 'polite' : undefined}>
               {steps.map((s, i) => (

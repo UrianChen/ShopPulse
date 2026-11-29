@@ -1,1 +1,1 @@
-SCHEMA_REVISION = "0003_agent_v3"
+SCHEMA_REVISION = "0004_accounts"

@@ -39,7 +39,7 @@ export function Overview({ content: c, onEvidence }: { content: Content; onEvide
                 : changeText(c.metrics.comparison?.[card.key])}
             </small>
             <button className={css.evidenceLink} onClick={() => onEvidence(card.evidence_id)}>
-              {t('计算依据')}
+              {t('数字来源')}
             </button>
           </div>
         ))}

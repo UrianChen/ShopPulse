@@ -112,7 +112,7 @@ export function ScheduleForm({
               value={form.model_config_id}
               onChange={e => change('model_config_id', e.target.value)}
             >
-              <option value="">{t('无需模型 · 确定性摘要')}</option>
+              <option value="">{t('不使用 AI · 系统摘要')}</option>
               {models.map(m => (
                 <option key={m.id} value={m.id}>
                   {m.name}

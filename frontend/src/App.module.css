@@ -205,3 +205,51 @@
     padding-inline: var(--space-24);
   }
 }
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-top: auto;
+  padding-top: var(--space-18);
+  border-top: 1px solid var(--color-line);
+}
+.account-link {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  padding: var(--space-8) var(--space-10);
+  border-radius: var(--radius-8);
+  color: var(--color-text);
+}
+.account-link:hover,
+.account-link.active {
+  background: var(--color-page);
+}
+.account-name {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-link small {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.logout {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-8);
+  background: none;
+  color: var(--color-sage-47-3);
+}
+.logout:hover {
+  background: var(--color-page);
+  color: var(--color-green-30);
+}
+.account + .sidebar-bottom {
+  margin-top: 0;
+  padding-top: var(--space-12);
+}

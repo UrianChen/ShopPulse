@@ -6,9 +6,9 @@
 
 [技术栈](#技术栈) · [架构与目录](#架构与目录) · [数据与任务](#数据与任务) · [导入与指标口径](#导入与指标口径) · [Agent 与模型边界](#agent-与模型边界) · [建议跟踪、商家备注与定时周报](#建议跟踪商家备注与定时周报) · [导出](#导出) · [API 与前端](#api-与前端) · [本地开发](#本地开发) · [运维与排障](#运维与排障) · [示例数据与复现](#示例数据与复现)
 
-当前交付为桌面 Web、单店铺默认工作空间，窗口宽度至少 1024px。没有内建账号体系，没有 Windows 一键安装包；数据库必须是 PostgreSQL，不能替换为 SQLite。
+当前交付为桌面 Web、单店铺默认工作空间，窗口宽度至少 1024px。所有账号共用这一个店铺；没有 Windows 一键安装包；数据库必须是 PostgreSQL，不能替换为 SQLite。
 
-实现基准：数据库迁移 `0003_agent_v3`、指标引擎 `2.1.0`、指标定义 `1.0`、异常规则 `1.0`、提示词 `3.1`、证据语法 `3.0`、工具 `3.0`、授权范围 `2.0`。依赖版本以 `backend/uv.lock` 和 `frontend/package-lock.json` 为准。
+实现基准：数据库迁移 `0004_accounts`、指标引擎 `2.1.0`、指标定义 `1.0`、异常规则 `1.0`、提示词 `3.1`、证据语法 `3.1`、工具 `3.0`、授权范围 `2.0`。依赖版本以 `backend/uv.lock` 和 `frontend/package-lock.json` 为准。
 
 ## 技术栈
 
@@ -71,7 +71,7 @@ flowchart LR
 | `frontend/src/features`、`components`、`lib`、`test` | 功能页面（每个页面一个目录）、公共组件、API 封装与类型、查询键、中英文消息、测试工具与样例 |
 | `frontend/scripts`、`openapi.json` | 翻译完整性与包体积检查、API 文档快照（生成请求类型的来源） |
 | `samples`、`scripts`、`docs` | 示例数据、维护脚本、文档与截图 |
-| `licenses`、`deploy`、`compose*.yaml` | 第三方许可、Nginx 配置、部署定义 |
+| `licenses`、`deploy`、`compose*.yaml` | 第三方许可、Nginx 与 Caddy 配置、部署定义 |
 
 ## 数据与任务
 
@@ -98,7 +98,7 @@ flowchart LR
 | `jobs` / `worker_pulses` | 队列、幂等键、租约、心跳；按 status/available_at 索引领取 |
 | `exports` / `audit_events` | 导出文件状态与有效期、操作审计摘要 |
 
-发布冻结字段映射、口径和成本；报告冻结查询、规则、证据、模型配置与授权范围。新文件不会改写旧报告，新修订保留系列 ID 并递增 revision。导入草稿、模型配置、店铺设置、行动项和定时任务都用 `expected_revision`/`revision` 防覆盖；相同输入指纹复用数据版本。迁移 `0001_initial` 创建最初 19 张表，`0002_agent_v2` 增加行动项、备注、定时任务三张表以及协议、语言、trace 等列，`0003_agent_v3` 为模型配置增加审稿模型列；后续结构变更追加新迁移。
+发布冻结字段映射、口径和成本；报告冻结查询、规则、证据、模型配置与授权范围。新文件不会改写旧报告，新修订保留系列 ID 并递增 revision。导入草稿、模型配置、店铺设置、行动项和定时任务都用 `expected_revision`/`revision` 防覆盖；相同输入指纹复用数据版本。迁移 `0001_initial` 创建最初 19 张表，`0002_agent_v2` 增加行动项、备注、定时任务三张表以及协议、语言、trace 等列，`0003_agent_v3` 为模型配置增加审稿模型列，`0004_accounts` 增加用户与会话表和审计操作人；后续结构变更追加新迁移。
 
 ```text
 导入：mapping_required → validating → review_required / ready → publishing → published
@@ -324,6 +324,22 @@ API 数值用十进制字符串传输，例如 `{"value":"55000","unit":"minor_c
 
 创建报告时可选中文或英文，默认取界面语言。语言决定提示词要求的书写语言、服务端渲染的标签（规则、状态、警告、指标名、复查结论、备注类型）、百分点单位、估算标记、事实句、固定限制说明和异常规则的限制说明。导出同样按报告语言输出章节标题、表头、单位、图表文字和 `lang` 属性；商品名、商家备注和报告标题保持原文。
 
+### 账号与权限
+
+账号分管理员和普通用户，所有用户共用同一个店铺的数据、报告和定时任务。管理员另外可以进入模型设置、运行管理（服务状态、任务重试与取消、店铺与保留设置、清理与删除、操作审计）和用户管理（新建用户、修改角色、停用、重置密码）；这些接口对普通用户返回 403，页面入口也不显示。模型配置由管理员统一新建、编辑、测试连接、确认授权和删除，全店共用：所有用户生成周报、追问和设置定时周报时都可以选择，接口只返回名称、地址和能力等信息，Key 不返回给任何人。
+
+除健康检查和登录外，所有接口都需要登录会话。会话令牌随机生成，放在 HttpOnly、SameSite=Lax 的 Cookie 中（HTTPS 部署带 Secure），数据库只保存其 SHA-256；有效期 14 天，退出登录、修改密码（其他浏览器）、管理员重置密码或停用账号时失效。密码用 scrypt（N=2^14、r=8、p=1，随机盐）保存，长度 8–128；同一用户名连续 5 次密码错误锁定 15 分钟，未知用户名与错误密码返回相同结果。不能停用自己或修改自己的角色，系统始终保留至少一个启用的管理员。操作审计记录操作人。
+
+第一个管理员在服务器上用命令行创建，密码交互输入，不出现在命令参数和 shell 历史里：
+
+```bash
+docker compose exec api python -m app.cli create-user --username admin --role admin
+# 忘记密码或解除锁定：重置密码并重新启用账号
+docker compose exec api python -m app.cli set-password --username admin
+```
+
+原生运行时在 backend 目录执行 `uv run python -m app.cli ...`。
+
 ### 凭证与出站
 
 API Key 使用 AES-256-GCM、HKDF-SHA256 和 secret 主密钥保护，关联数据绑定工作空间、配置 ID 和密钥版本，经 stdin 传入模型子进程，不回显、不写日志。模型默认仅允许公网 HTTPS 443：逐次校验 DNS 结果、固定 IP 连接、验证 TLS、拒绝私网/保留/过渡网段、拒绝重定向和环境代理；精确内网来源通过 `MODEL_ALLOWED_ORIGINS` 授权。日志不记录请求正文、凭证或供应商完整回复；422 错误不序列化 Pydantic 细节，避免泄漏提交的 Key。
@@ -346,7 +362,7 @@ API Key 使用 AES-256-GCM、HKDF-SHA256 和 secret 主密钥保护，关联数�
 
 ## API 与前端
 
-接口前缀 `/api/v1`。成功返回 `{"data":...,"meta":{"request_id":"..."}}`，错误返回 `{"error":{"code":"...","message":"...","retryable":false},"meta":...}`；204、下载和 SSE 除外。写请求需准确 Origin；报告、追问、导出使用 8–128 字符 `Idempotency-Key`，同键不同参数返回 409。
+接口前缀 `/api/v1`。成功返回 `{"data":...,"meta":{"request_id":"..."}}`，错误返回 `{"error":{"code":"...","message":"...","retryable":false},"meta":...}`；204、下载和 SSE 除外。除健康检查和登录外都需要登录会话，写请求还需准确 Origin；报告、追问、导出使用 8–128 字符 `Idempotency-Key`，同键不同参数返回 409。
 
 | 资源 | 主要路径 |
 | --- | --- |
@@ -393,9 +409,9 @@ API Key 使用 AES-256-GCM、HKDF-SHA256 和 secret 主密钥保护，关联数�
 
 追问请求为 `{"question":"这期退款需要关注什么？"}`，导出请求为 `{"format":"html"}`（也可 markdown/pdf）。SSE 流每秒检查一次步骤，发送 `event: step`，运行结束发送 `event: done`，每 10 秒发送注释心跳，600 秒后发送 `event: timeout`。清理或关联删除需先 GET 预览，再 POST `{"token":"预览返回值","confirmation":"确认删除"}`；关联或配置变化会使旧 token 失效。HTTP 202 只表示任务已提交，不能当作业务成功；最终以资源状态和错误码为准。
 
-前端页面：工作台、数据中心、经营看板、智能周报、自动化、模型设置、运行管理，按路由懒加载，每个页面一个目录，单个源文件不超过 300 行（ESLint `max-lines`），图表组件只接收数据不发请求。`lib/api.ts` 统一请求；请求体和响应类型都由 `npm run api:types` 从 `frontend/openapi.json` 生成到 `lib/schema.ts`（`scripts/export_openapi.py` 从后端导出该文件，CI 检查两者都未过期）。响应结构在 [api/responses.py](../backend/app/api/responses.py) 用 Pydantic 声明，只描述接口已有的输出、不改变它：[response_guard.py](../backend/tests/response_guard.py) 在每个测试请求中逐字节比对声明前后的序列化结果。报告内容、证据、快照等自由结构在生成类型中是 `{ [key: string]: unknown }`，`lib/types.ts` 用 `Refine` 补上页面读取的字段；查询键与轮询规则集中在 `lib/queries.ts`（详情键挂在列表键之下，一次失效同时刷新；只在已有数据显示任务进行中时轮询，加载失败不会无限重试）；日期、错误提示和加载状态使用 `lib/dates.ts` 与 `components/`。URL 保留看板筛选；`lib/i18n.ts` 与消息字典管理中英文，localStorage 只保存 `shoppulse.language`，切换语言不重挂载页面、不丢表单、不翻译用户数据和历史报告。页面通过 TanStack Query 轮询，报告运行轨迹另用 `EventSource` 订阅 SSE，浏览器不支持或连接失败时退回轮询。React 负责格式化和绘图，不重新计算权威金额。新增状态或错误提示需同步中英文消息，避免在模块初始化时冻结翻译；`npm run check:i18n` 找出没有英文翻译的中文字符串（含之后再交给 `t()` 的标签表），`--strict` 同时拒绝不再使用的翻译。同一中文在不同语境含义不同时，用不同的中文键区分。报告证据抽屉对派生计算、假设检验、历史窗口和上期复核证据显示可读摘要，并保留原始数据。
+前端页面：登录、工作台、数据中心、经营看板、智能周报、自动化、我的账号，管理员另有模型设置、运行管理和用户管理，按路由懒加载，每个页面一个目录，单个源文件不超过 300 行（ESLint `max-lines`），图表组件只接收数据不发请求。`lib/api.ts` 统一请求；请求体和响应类型都由 `npm run api:types` 从 `frontend/openapi.json` 生成到 `lib/schema.ts`（`scripts/export_openapi.py` 从后端导出该文件，CI 检查两者都未过期）。响应结构在 [api/responses.py](../backend/app/api/responses.py) 用 Pydantic 声明，只描述接口已有的输出、不改变它：[response_guard.py](../backend/tests/response_guard.py) 在每个测试请求中逐字节比对声明前后的序列化结果。报告内容、证据、快照等自由结构在生成类型中是 `{ [key: string]: unknown }`，`lib/types.ts` 用 `Refine` 补上页面读取的字段；查询键与轮询规则集中在 `lib/queries.ts`（详情键挂在列表键之下，一次失效同时刷新；只在已有数据显示任务进行中时轮询，加载失败不会无限重试）；日期、错误提示和加载状态使用 `lib/dates.ts` 与 `components/`。URL 保留看板筛选；`lib/i18n.ts` 与消息字典管理中英文，localStorage 只保存 `shoppulse.language`，切换语言不重挂载页面、不丢表单、不翻译用户数据和历史报告。页面通过 TanStack Query 轮询，报告运行轨迹另用 `EventSource` 订阅 SSE，浏览器不支持或连接失败时退回轮询。React 负责格式化和绘图，不重新计算权威金额。新增状态或错误提示需同步中英文消息，避免在模块初始化时冻结翻译；`npm run check:i18n` 找出没有英文翻译的中文字符串（含之后再交给 `t()` 的标签表），`--strict` 同时拒绝不再使用的翻译。同一中文在不同语境含义不同时，用不同的中文键区分。报告的“数字来源”抽屉先用通俗的话说明统计期间、用到的数字（按字段路径换成“本期 净销售额”这样的名称）和假设检验的判断方法，编号、哈希、字段路径和原始记录收在默认折叠的“技术详情”里。错误码在界面上显示为说明文字，原代码保留在元素的 title 中；看板指标卡附一句释义。中文报告句子渲染时去掉两个汉字之间的空格，数字和英文两侧的空格保留。
 
-样式使用 CSS Modules（每个页面或组件一个 `*.module.css`）加三份全局样式：[tokens.css](../frontend/src/styles/tokens.css) 是全部颜色、圆角、阴影和间距的设计令牌（颜色按色相和 CIE L* 亮度命名，色差 ΔE2000 小于 2 的合并为一个令牌），`global.css` 与 `tables.css` 放元素级基础样式。组件测试（Vitest + Testing Library）用 MSW 回放 [src/test/api.json](../frontend/src/test/api.json)；该文件由后端测试 `test_visual_fixtures.py` 调用真实 API 录制，接口变化后重新录制即可，没有被应答的请求会让测试失败。视觉回归（`npm run test:visual`）用同一份录制数据在构建产物上截取中英文各 12 个页面的整页截图，并对每页运行 axe 检查（严重和关键问题失败）。字体渲染因系统而异，基线按平台保存，Linux 基线在 CI 使用的 Playwright 容器中生成（`npm run test:visual:linux -- --update-snapshots=all`）。
+样式使用 CSS Modules（每个页面或组件一个 `*.module.css`）加三份全局样式：[tokens.css](../frontend/src/styles/tokens.css) 是全部颜色、圆角、阴影和间距的设计令牌（颜色按色相和 CIE L* 亮度命名，色差 ΔE2000 小于 2 的合并为一个令牌），`global.css` 与 `tables.css` 放元素级基础样式。组件测试（Vitest + Testing Library）用 MSW 回放 [src/test/api.json](../frontend/src/test/api.json)；该文件由后端测试 `test_visual_fixtures.py` 调用真实 API 录制，接口变化后重新录制即可，没有被应答的请求会让测试失败。视觉回归（`npm run test:visual`）用同一份录制数据在构建产物上截取中英文各 15 个页面的整页截图，并对每页运行 axe 检查（严重和关键问题失败）。字体渲染因系统而异，仓库只保存 Linux 基线，在任何系统上都用 CI 的 Playwright 容器检查和生成（`npm run test:visual:linux`，更新时加 `-- --update-snapshots=all`，需要 Docker）。
 
 ## 本地开发
 
@@ -416,6 +432,7 @@ Set-Location backend
 uv sync --frozen
 uv run playwright install chromium
 uv run alembic upgrade head
+uv run python -m app.cli create-user --username admin --role admin  # 交互输入密码
 Set-Location ../frontend
 npm ci
 ```
@@ -452,7 +469,7 @@ APP_PUBLIC_URL=http://localhost:5173
 STORAGE_ROOT=data
 ```
 
-4. 在 backend 运行 `uv sync --frozen`、`uv run playwright install chromium`、`uv run alembic upgrade head`；在 frontend 运行 `npm ci`。Linux 的 Chromium 安装使用 `--with-deps`。
+4. 在 backend 运行 `uv sync --frozen`、`uv run playwright install chromium`、`uv run alembic upgrade head`，再用 `uv run python -m app.cli create-user --username admin --role admin` 创建管理员；在 frontend 运行 `npm ci`。Linux 的 Chromium 安装使用 `--with-deps`。
 5. 按前面的三个终端命令启动 API、Worker、前端，访问 `http://localhost:5173`。检查 `http://127.0.0.1:8000/api/v1/health/ready`，并在运行管理确认 Worker 在线。
 
 此方案是原生开发运行方式，停止用各终端的 Ctrl+C；尚无自动安装器或 Windows 服务管理。不要将已有 Docker 数据卷理解为本机 PostgreSQL 的数据，两套实例独立。`scripts/backup.py` 仅服务于 Compose 实例；原生部署需在停止应用写入后配套备份数据库、STORAGE_ROOT 和密钥。
@@ -484,15 +501,17 @@ npm run check:i18n -- --strict
 npm test
 npm run build
 npm run check:bundle  # 入口 gzip ≤ 135 kB，其余分包 ≤ 40 kB
-npm run test:visual   # 本机平台基线；npm run test:visual:linux 在 CI 的 Linux 容器中运行
+npm run test:visual:linux   # 在 CI 使用的 Linux 容器中运行，需要 Docker
 # 后端接口变化后：根目录运行 export_openapi.py，再在 frontend 目录 npm run api:types
 npx playwright install chromium
 $env:E2E_BASE_URL = 'http://localhost:8080'
+$env:E2E_USERNAME = 'admin'                 # 测试实例上的管理员
+$env:E2E_PASSWORD = '<该管理员的密码>'
 $env:E2E_MODEL_BASE_URL = 'http://mock-provider:8099/v1'
 npm run test:e2e
 ```
 
-后端共 273 个 pytest 用例，在随机 PostgreSQL schema 中执行真实迁移，每个 JSON 响应都与声明的响应结构比对；前端有 24 个 Vitest 用例、24 张视觉回归截图和 7 个 Playwright 端到端用例。指标与标准化模块的行/分支覆盖门槛均为 90%。主要回归范围：金额精度与分摊守恒、结构与费率分解守恒、计算型绑定的单位规则、假设判定与跨期复核、补丁修复与审稿、CSV/XLSX 等价、字段与资源边界、版本冻结、三种协议的真实 HTTP 与子进程管道、崩溃恢复与取消、出站策略、凭证加密与轮换、伪造证据、定时与推送、授权升级、英文导出、关联清理和离线导出。测试角色需要创建/删除 schema 权限，PDF 测试需要 Chromium。浏览器测试覆盖导入、看板、模型、报告、导出、运维和双语，关闭 trace 以避免采集配置表单里的凭证；不配置 `E2E_MODEL_BASE_URL` 时跳过模型流程。
+后端共 285 个 pytest 用例，在随机 PostgreSQL schema 中执行真实迁移，每个 JSON 响应都与声明的响应结构比对；前端有 28 个 Vitest 用例、30 张视觉回归截图和 7 个 Playwright 端到端用例。指标与标准化模块的行/分支覆盖门槛均为 90%。主要回归范围：金额精度与分摊守恒、结构与费率分解守恒、计算型绑定的单位规则、假设判定与跨期复核、补丁修复与审稿、CSV/XLSX 等价、字段与资源边界、版本冻结、三种协议的真实 HTTP 与子进程管道、崩溃恢复与取消、出站策略、凭证加密与轮换、伪造证据、定时与推送、授权升级、英文导出、关联清理、离线导出，以及登录、锁定、会话失效和角色权限。测试角色需要创建/删除 schema 权限，PDF 测试需要 Chromium。浏览器测试以测试实例上的管理员登录，覆盖导入、看板、模型、报告、导出、运维和双语，关闭 trace 以避免采集配置表单里的凭证；不配置 `E2E_MODEL_BASE_URL` 时跳过模型流程。
 
 ### Agent 评测
 
@@ -587,6 +606,7 @@ CI 定义在 [.github/workflows/ci.yml](../.github/workflows/ci.yml)，包含三
 | --- | --- |
 | `APP_PUBLIC_URL` | 原生 `http://localhost:5173`，允许的写请求 Origin |
 | `COMPOSE_PORT` / `COMPOSE_PUBLIC_URL` | `8080` / `http://localhost:8080`，须配套修改 |
+| `PUBLIC_HOST` | 服务器部署的域名，供 `compose.public.yaml` 的 HTTPS 代理使用 |
 | `DATABASE_HOST/PORT/NAME/USER` | 原生 `127.0.0.1:5433`、`shoppulse`；容器 `db:5432` |
 | `DATABASE_PASSWORD_FILE` / `CREDENTIAL_MASTER_KEY_FILE` | 数据库密码 / 凭证主密钥文件（模型 Key 与 Webhook 地址共用） |
 | `CREDENTIAL_KEY_VERSION` / `CREDENTIAL_OLD_KEYS` | 当前密钥版本 / 旧版本到文件路径映射 |
@@ -603,9 +623,24 @@ CI 定义在 [.github/workflows/ci.yml](../.github/workflows/ci.yml)，包含三
 | `SCHEDULER_ENABLED` | `true`，关闭后 Worker 不执行定时周报 |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | 可选，OpenTelemetry OTLP/HTTP 导出地址 |
 
-Compose 按 db → migrate → api / worker / web 启动，migrate 以 0 退出正常。默认仅 Web 监听 `127.0.0.1:8080`，Nginx 反代 `/api/`（上传上限 21 MiB，SSE 依赖 API 的 `X-Accel-Buffering: no` 与心跳）；远程部署需 HTTPS 和部署层访问控制，Origin 校验不代替权限控制。第二实例需独立目录、密钥、project 名和端口。
+Compose 按 db → migrate → api / worker / web 启动，migrate 以 0 退出正常。默认仅 Web 监听 `127.0.0.1:8080`，Nginx 反代 `/api/`（上传上限 21 MiB，SSE 依赖 API 的 `X-Accel-Buffering: no` 与心跳）；远程部署需 HTTPS。第二实例需独立目录、密钥、project 名和端口。
 
 配置实现见 [core/config.py](../backend/app/core/config.py)，容器参数见 [compose.yaml](../compose.yaml)。API readiness 同时检查数据库与迁移版本；API/Worker 采用非 root 用户、只读根文件系统和专用可写卷。相对 secret、存储路径相对于仓库根目录，不能依赖调用终端的当前目录。
+
+### 服务器部署
+
+服务器需要 Linux、Docker Engine 与 Compose v2；资源上 2 核 4 GB 可运行，Worker 同时只跑一个任务，PDF 导出与指标计算子进程各限 1.5 GiB。克隆仓库，运行 `init_secrets.py` 或放入原有 `secrets/`，在 `.env` 写入：
+
+```bash
+PUBLIC_HOST=shop.example.com
+COMPOSE_PUBLIC_URL=https://shop.example.com
+```
+
+```bash
+docker compose -f compose.yaml -f compose.public.yaml up -d --build
+```
+
+`compose.public.yaml` 增加 Caddy 代理（配置见 [deploy/Caddyfile](../deploy/Caddyfile)），监听 80/443，自动申请并续期 Let's Encrypt 证书，HTTP 跳转 HTTPS。域名需解析到服务器，防火墙放行 80/443；没有域名时可用按 IP 解析的 `<IP 以横线分隔>.sslip.io`。生产模式下非本机地址必须使用 HTTPS，`COMPOSE_PUBLIC_URL` 须与浏览器地址完全一致，否则写请求被 Origin 校验拒绝。启动后按[账号与权限](#账号与权限)创建第一个管理员；公网部署时还可以在云防火墙限制来源 IP。此后的 `docker compose` 命令都带上这两个 `-f`。
 
 ### 清理、备份与升级
 
@@ -633,7 +668,8 @@ docker compose -f compose.yaml -f .cache/restore-image.json -p shoppulse-restore
 | 问题 | 处理 |
 | --- | --- |
 | 页面打不开 | 检查 Docker 与 `docker compose ps`；日志用 `docker compose logs --tail 50 api worker` |
-| 任务一直排队 | 运行管理检查 Worker 心跳；执行 `python scripts/smoke_test.py` |
+| 任务一直排队 | 运行管理检查 Worker 心跳；设置管理员的 `SHOPPULSE_USERNAME`、`SHOPPULSE_PASSWORD` 后执行 `python scripts/smoke_test.py` |
+| 忘记密码或账号被锁定 | 管理员在用户管理重置；管理员自己用 `app.cli set-password` |
 | 无法发布数据 | 修正阻断、确认警告、保存最新字段及口径后重新校验 |
 | CSV/XLSX 解析不对 | 检查编码、分隔符、工作表和标题行 |
 | 模型连接通过但报告降级 | 查看错误码与运行记录，检查超时、预算和证据校验；计算结果仍保留 |

@@ -1,3 +1,4 @@
+import { EvidenceLinks } from './Advice';
 import { lastDay } from '../../lib/dates';
 import { t, useLanguage } from '../../lib/i18n';
 import type { Result } from '../dashboard/Dashboard';
@@ -26,7 +27,7 @@ export function Hypotheses({
     <section className={cx(css.panel, ui.panel)}>
       <h2>{t('假设检验')}</h2>
       <p className={cx(ui.formHint, forms.formHint)}>
-        {t('每条假设都由服务端运行检验并判定；数据支持只表示数据与假设一致，不证明因果。')}
+        {t('每条假设都由系统用数据核对后判定；“数据支持”只表示数据与假设一致，不证明因果。')}
       </p>
       <ul className={cx(css.hypothesisList, 'hypothesis-list')}>
         {(c.hypotheses ?? []).map(h => (
@@ -34,12 +35,12 @@ export function Hypotheses({
             <StateBadge state={h.state} />
             <span>{h.statement ?? h.id}</span>
             <small>
-              {h.wave === 0 ? t('服务端提出') : t('模型提出 · 第 {0} 轮', h.wave)}
-              {h.quality === 'estimated' ? ` · ${t('基于估算值')}` : ''}
+              {h.wave === 0 ? t('系统检查') : t('AI 提出')}
+              {h.quality === 'estimated' ? ` · ${t('用到估算数字')}` : ''}
               {h.reason ? ` · ${t(hypothesisReasons[h.reason] ?? h.reason)}` : ''}
             </small>
             <button className={css.evidenceLink} onClick={() => onEvidence(h.evidence_id)}>
-              {t('查看检验')}
+              {t('查看依据')}
             </button>
           </li>
         ))}
@@ -56,11 +57,7 @@ export function Hypotheses({
                   <small className={css.reportProductName}>{r.text}</small>
                 </span>
                 <span />
-                {r.evidence_refs.slice(0, 2).map((id, n) => (
-                  <button className={css.evidenceLink} key={id} onClick={() => onEvidence(id)}>
-                    {t('证据 {0}', n + 1)}
-                  </button>
-                ))}
+                <EvidenceLinks ids={r.evidence_refs.slice(0, 2)} onEvidence={onEvidence} />
               </li>
             ))}
           </ul>
@@ -100,7 +97,7 @@ export function Rechecks({ items, onEvidence }: { items: Recheck[]; onEvidence: 
                     </small>
                   )}
                   <button className={css.evidenceLink} onClick={() => onEvidence(h.evidence_id)}>
-                    {t('查看检验')}
+                    {t('查看依据')}
                   </button>
                 </td>
               </tr>

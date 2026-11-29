@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import {
   Activity,
@@ -7,15 +7,20 @@ import {
   CircleHelp,
   Database,
   FileBarChart2,
-  Globe2,
   LayoutDashboard,
+  LogOut,
   Server,
   Settings2,
+  ShieldOff,
+  Users as UsersIcon,
 } from 'lucide-react';
 import { ErrorNotice } from './components/ErrorNotice';
+import { LanguageSwitch } from './components/LanguageSwitch';
+import { Login } from './features/auth/Login';
+import { switchUser, useMe } from './features/auth/useMe';
 import { WorkspaceHome } from './features/home/WorkspaceHome';
-import { api } from './lib/api';
-import { setLanguage, t, useLanguage } from './lib/i18n';
+import { api, ApiError, setSignedOutHandler } from './lib/api';
+import { t, useLanguage } from './lib/i18n';
 import { keys } from './lib/queries';
 import type { Workspace } from './lib/types';
 import { version } from '../package.json';
@@ -48,10 +53,33 @@ const NewReport = lazy(() =>
 const ReportDetail = lazy(() =>
   import('./features/reports/Reports').then(m => ({ default: m.ReportDetail })),
 );
+const Account = lazy(() => import('./features/auth/Account').then(m => ({ default: m.Account })));
+const Users = lazy(() => import('./features/auth/Users').then(m => ({ default: m.Users })));
+
+/** Administrator-only pages; the server enforces the same rule. */
+function AdminOnly({ admin, children }: { admin: boolean; children: ReactNode }) {
+  if (admin) return children;
+  return (
+    <div className={cx(ui.panel, css.notFound)}>
+      <ShieldOff size={32} />
+      <h1>{t('只有管理员可以访问此页面')}</h1>
+      <Link className={ui.primary} to="/">
+        {t('返回工作台')}
+      </Link>
+    </div>
+  );
+}
 
 function Shell() {
-  const language = useLanguage();
+  useLanguage();
   const location = useLocation();
+  const client = useQueryClient();
+  const me = useMe().data;
+  const admin = me?.role === 'admin';
+  const logout = useMutation({
+    mutationFn: () => api('/auth/logout', { method: 'POST' }),
+    onSettled: () => switchUser(client, null),
+  });
   const workspace = useQuery({
     queryKey: keys.workspace,
     queryFn: () => api<Workspace>('/workspace'),
@@ -62,10 +90,17 @@ function Shell() {
     { to: '/dashboard', label: t('经营看板'), icon: Activity },
     { to: '/reports', label: t('智能周报'), icon: FileBarChart2 },
     { to: '/automation', label: t('自动化'), icon: CalendarClock },
-    { to: '/settings/models', label: t('模型设置'), icon: Settings2 },
-    { to: '/operations', label: t('运行管理'), icon: Server },
+    ...(admin
+      ? [
+          { to: '/settings/models', label: t('模型设置'), icon: Settings2 },
+          { to: '/operations', label: t('运行管理'), icon: Server },
+          { to: '/settings/users', label: t('用户管理'), icon: UsersIcon },
+        ]
+      : []),
   ];
-  const current = links.find(l => l.to !== '/' && location.pathname.startsWith(l.to)) ?? links[0];
+  const current = location.pathname.startsWith('/account')
+    ? { label: t('我的账号') }
+    : (links.find(l => l.to !== '/' && location.pathname.startsWith(l.to)) ?? links[0]);
   return (
     <div className={css.appShell}>
       <a className={css.skipLink} href="#main-content">
@@ -100,6 +135,26 @@ function Shell() {
             </NavLink>
           ))}
         </nav>
+        <div className={css.account}>
+          <NavLink
+            to="/account"
+            className={({ isActive }) => cx(css.accountLink, isActive && css.active)}
+            title={t('我的账号')}
+          >
+            <span className={css.accountName}>{me?.username}</span>
+            <small>{admin ? t('管理员') : t('普通用户')}</small>
+          </NavLink>
+          <button
+            type="button"
+            className={css.logout}
+            onClick={() => logout.mutate()}
+            disabled={logout.isPending}
+            aria-label={t('退出登录')}
+            title={t('退出登录')}
+          >
+            <LogOut size={17} />
+          </button>
+        </div>
         <div className={css.sidebarBottom}>
           <span className={css.dot} />
           ShopPulse <span>{version}</span>
@@ -108,27 +163,7 @@ function Shell() {
       <div className={css.mainShell}>
         <header className={css.topbar}>
           <span className={css.breadcrumb}>{current.label}</span>
-          <div className={css.languageControl}>
-            <Globe2 size={16} />
-            <div role="group" aria-label={t('界面语言')}>
-              <button
-                type="button"
-                lang="zh-CN"
-                aria-pressed={language === 'zh'}
-                onClick={() => setLanguage('zh')}
-              >
-                中文
-              </button>
-              <button
-                type="button"
-                lang="en"
-                aria-pressed={language === 'en'}
-                onClick={() => setLanguage('en')}
-              >
-                EN
-              </button>
-            </div>
-          </div>
+          <LanguageSwitch />
         </header>
         <main id="main-content" className={css.content} tabIndex={-1}>
           <ErrorNotice error={workspace.error} />
@@ -137,8 +172,31 @@ function Shell() {
               <Route path="/" element={<WorkspaceHome />} />
               <Route path="/data" element={<DataCenter />} />
               <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/settings/models" element={<ModelSettings />} />
-              <Route path="/operations" element={<Operations />} />
+              <Route
+                path="/settings/models"
+                element={
+                  <AdminOnly admin={admin}>
+                    <ModelSettings />
+                  </AdminOnly>
+                }
+              />
+              <Route
+                path="/operations"
+                element={
+                  <AdminOnly admin={admin}>
+                    <Operations />
+                  </AdminOnly>
+                }
+              />
+              <Route
+                path="/settings/users"
+                element={
+                  <AdminOnly admin={admin}>
+                    <Users />
+                  </AdminOnly>
+                }
+              />
+              <Route path="/account" element={<Account />} />
               <Route path="/automation" element={<Automation />} />
               <Route path="/reports" element={<ReportList />} />
               <Route path="/reports/new" element={<NewReport />} />
@@ -164,5 +222,16 @@ function Shell() {
 }
 export function App() {
   useLanguage();
-  return <Shell />;
+  const client = useQueryClient();
+  const me = useMe();
+  useEffect(() => {
+    // Any request that finds the session gone drops the cache and returns to the sign-in page.
+    setSignedOutHandler(() => switchUser(client, null));
+    return () => setSignedOutHandler(undefined);
+  }, [client]);
+  if (me.isPending) return <p className={ui.emptyCopy}>{t('读取中…')}</p>;
+  if (me.data) return <Shell />;
+  if (me.error && !(me.error instanceof ApiError && me.error.status === 401))
+    return <ErrorNotice error={me.error} />;
+  return <Login />;
 }

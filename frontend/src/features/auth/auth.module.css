@@ -1,0 +1,78 @@
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--color-page);
+}
+.login-top {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-22) var(--space-36);
+}
+.login-card {
+  align-self: start;
+  justify-self: center;
+  width: min(400px, calc(100vw - 32px));
+  margin-top: 8vh;
+  display: grid;
+  gap: var(--space-18);
+  padding: var(--space-32);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-10);
+  box-shadow: var(--shadow-card);
+}
+.login-card h1 {
+  font-size: 24px;
+  font-weight: 650;
+}
+.login-card form {
+  display: grid;
+  gap: var(--space-14);
+}
+.login-card button[type='submit'] {
+  width: 100%;
+  margin-top: var(--space-6);
+}
+.narrow {
+  max-width: 560px;
+}
+.users-table td,
+.users-table th {
+  white-space: nowrap;
+}
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+  align-items: center;
+}
+.row-actions input {
+  width: 180px;
+}
+.role-badge {
+  display: inline-block;
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-5);
+  background: var(--color-sage-92);
+  color: var(--color-green-32);
+  font-size: 12px;
+  font-weight: 600;
+}
+.inactive {
+  color: var(--color-muted);
+}
+.page {
+  display: grid;
+  gap: var(--space-22);
+}
+.page h2 {
+  font-size: 20px;
+  margin-bottom: var(--space-15);
+}
+.page form > button {
+  margin-top: var(--space-18);
+}
+.page .form-grid {
+  margin-bottom: var(--space-6);
+}

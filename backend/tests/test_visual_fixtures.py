@@ -106,6 +106,8 @@ def test_write_frontend_fixtures(api_client, db, isolated_storage, provider):
     )
     assert note.status_code == 201, note.text
     for path in (
+        "/auth/me",
+        "/users",
         "/workspace",
         "/model-configs",
         "/schedules",

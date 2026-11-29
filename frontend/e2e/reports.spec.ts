@@ -25,7 +25,7 @@ test('frozen report, evidence, followups, revisions, model assistance and safe f
   await page.getByLabel('分析模型').selectOption('');
   await page.getByRole('button', { name: '开始生成' }).click();
   await expect(page.locator('.report-status')).toContainText('已完成', { timeout: 45000 });
-  await expect(page.locator('.report-status')).toContainText('确定性摘要');
+  await expect(page.locator('.report-status')).toContainText('系统摘要');
   await expect(page.getByTestId('report-metric-net_sales')).toContainText('550.00');
   await expect(page.getByTestId('report-metric-gross_profit')).toContainText('230.00');
   await expect(page.getByTestId('report-metric-net_sales')).toContainText('+10.00%');
@@ -34,10 +34,10 @@ test('frozen report, evidence, followups, revisions, model assistance and safe f
   const originalUrl = page.url();
   const originalPath = '/api/v1' + new URL(originalUrl).pathname;
   const original = (await (await page.request.get(originalPath)).json()).data;
-  await page.getByRole('button', { name: '查看证据', exact: true }).first().click();
-  await expect(page.getByRole('dialog', { name: '计算证据' })).toContainText('55000');
+  await page.getByRole('button', { name: '数字来源', exact: true }).first().click();
+  await expect(page.getByRole('dialog', { name: '数字来源' })).toContainText('55000');
   await expectAccessible(page);
-  await page.getByRole('button', { name: '关闭证据' }).click();
+  await page.getByRole('button', { name: '关闭', exact: true }).click();
 
   for (const [question, answer] of [
     ['这期退款需要关注什么？', '100.00'],
@@ -100,7 +100,7 @@ test('frozen report, evidence, followups, revisions, model assistance and safe f
     await expect(page.locator('.report-status')).toContainText('已完成', { timeout: 45000 });
     await expect(page.getByTestId('report-metric-net_sales')).toContainText('550.00');
     if (mode === 'full') {
-      await expect(page.locator('.report-status')).toContainText('模型辅助 · 原生工具');
+      await expect(page.locator('.report-status')).toContainText('AI 分析');
       await expect(page.getByText('待验证假设', { exact: true })).toBeVisible();
       // The scripted plan proposes one hypothesis; the server tests and judges it.
       await expect(page.getByRole('heading', { name: '假设检验' })).toBeVisible();
@@ -115,9 +115,9 @@ test('frozen report, evidence, followups, revisions, model assistance and safe f
         { timeout: 30000 },
       );
     } else {
-      await expect(page.locator('.report-status')).toContainText('确定性摘要');
+      await expect(page.locator('.report-status')).toContainText('系统摘要');
       await expect(page.locator('.report-warning').first()).toContainText(
-        '模型分析未通过或暂不可用',
+        '可检查模型配置后创建新修订',
       );
       await expect(page.locator('.report-overview')).not.toContainText('999999');
     }

@@ -41,7 +41,7 @@ def budgets_for(kind):
 
 PROMPT_VERSION = "3.1"
 RULE_VERSION = "1.0"
-GRAMMAR_VERSION = "3.0"
+GRAMMAR_VERSION = "3.1"
 TOOL_VERSION = "3.0"
 # A SKU-level comparison whose larger period has fewer paid orders than this is a small sample.
 SKU_MIN_ORDERS = 10

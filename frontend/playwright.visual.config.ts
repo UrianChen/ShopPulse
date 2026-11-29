@@ -2,8 +2,8 @@ import { defineConfig } from '@playwright/test';
 
 // Visual regression: full-page screenshots of every page of the built app (`vite preview`), with
 // `/api/v1` answered from the API fixtures in src/test/api.json, so no backend is needed.
-// Font rendering differs per OS, so baselines are kept per platform; the Linux ones come from the
-// Playwright container that CI uses (`npm run test:visual:linux`).
+// Font rendering differs per OS, so only Linux baselines are kept: run the tests in the Playwright
+// container CI uses (`npm run test:visual:linux`), which works on any OS with Docker.
 export default defineConfig({
   testDir: './visual',
   snapshotPathTemplate: '{testDir}/__screenshots__/{platform}/{arg}{ext}',

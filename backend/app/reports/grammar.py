@@ -168,7 +168,18 @@ COMPARISON = [
 ]
 # Bindable paths per tool. Anything else (thresholds, hashes, raw options) cannot reach prose.
 RULES = {
-    "calculate_metrics": [(rf"(current|previous)\.metrics\.{M}", "metric")],
+    "calculate_metrics": [
+        (rf"(current|previous)\.metrics\.{M}", "metric"),
+        # The same data quality counts get_data_quality reports, for either period.
+        (
+            r"(current|previous)\.quality\.(missing_cost_rows|missing_cost_skus|estimated_restock_rows)",
+            "count",
+        ),
+        (
+            r"(current|previous)\.quality\.(missing_cost_paid_minor|estimated_restock_paid_minor)",
+            "money",
+        ),
+    ],
     "compare_periods": COMPARISON,
     "get_sales_trend": [
         (rf"points\.{N}\.start", "date"),
@@ -258,7 +269,8 @@ RULES = {
         (rf"items\.{N}\.missing_cost_rows", "count"),
         (rf"items\.{N}\.metrics\.{M}", "metric"),
     ],
-    "explain_metric": [(r"metric", "label:metric")],
+    # "label" is the metric name the server put there, so it binds like "metric" does.
+    "explain_metric": [(r"metric", "label:metric"), (r"label", "label:metric_name")],
     "check_recommendation": [
         (rf"items\.{N}\.verification_metric", "label:metric"),
         (rf"items\.{N}\.state", "label:followup"),
@@ -286,6 +298,15 @@ FORBIDDEN = re.compile(
     re.I,
 )
 ESTIMATED = {"zh": "（估算）", "en": " (est.)"}
+# Templates often put spaces around placeholders ("走势为 {{d}}"); between two Chinese characters
+# they are noise. Spaces next to Latin text or numbers ("USD 23,780.74") are kept.
+CJK = r"[\u3400-\u9fff\u3000-\u303f\uff00-\uffef“”‘’]"
+CJK_GAP = re.compile(rf"(?<={CJK})[ \t]+(?={CJK})")
+# Chinese words whose numeral characters state no quantity ("consistent", "further", "one by one").
+# str.isnumeric() is true for 一, so without this "一致" read as an unbound number.
+NON_QUANTITY_WORDS = re.compile(
+    r"一致|一起|一些|一般|一直|一样|一旦|一律|一并|一下|一遍|进一步|统一|唯一|同一|逐一|另一方面|一方面|万一"
+)
 
 
 class EvidenceError(ValueError):
@@ -415,6 +436,10 @@ def render_value(kind, leaf, fmt, ctx, estimated=False):
         text = text[:120] + ("…" if len(text) > 120 else "")
         return "“" + text + "”"
     domain = kind.split(":", 1)[1]
+    if domain == "metric_name":
+        if leaf in LABELS["metric"][language].values():
+            return leaf
+        raise ValueError("UNKNOWN_LABEL")
     label = LABELS[domain][language].get(leaf) if isinstance(leaf, str) else None
     if label is None:
         raise ValueError("UNKNOWN_LABEL")
@@ -448,14 +473,15 @@ def free_text_issues(text, at, ctx, limit=300):
     if len(text) > limit:
         return [issue(at, "TEXT_TOO_LONG", f"max {limit} characters")]
     word = FORBIDDEN.search(text)
-    if word or any(character.isnumeric() for character in text):
+    numeral = next((c for c in NON_QUANTITY_WORDS.sub("", text) if c.isnumeric()), None)
+    if word or numeral:
         # Names only what the rule matched, so a repair can act on it without echoing the reply.
-        found = f'"{word.group(0)}"' if word else "a digit"
+        found = word.group(0) if word else numeral
         return [
             issue(
                 at,
                 "UNBOUND_NUMBER_OR_CLAIM",
-                f"found {found}; numbers, dates, percentages, URLs, the word SKU and certainty "
+                f'found "{found}"; numbers, dates, percentages, URLs, the word SKU and certainty '
                 "claims need bindings or other wording",
             )
         ]
@@ -481,15 +507,20 @@ def node_paths(value, prefix="", depth=0):
             yield from node_paths(item, path, depth + 1)
 
 
-def nearest_path(ev, path):
-    candidates = [p for p in node_paths(ev["payload"]) if rule_for(ev["tool"], p)]
-    best = difflib.get_close_matches(path, candidates, n=1, cutoff=0.5)
-    return best[0] if best else None
+def bindable_paths(ev):
+    return [p for p in node_paths(ev["payload"]) if rule_for(ev["tool"], p)]
 
 
 def path_hint(ev, path, message):
-    best = nearest_path(ev, path)
-    return message + (f"; closest bindable path: {best}" if best else "")
+    candidates = bindable_paths(ev)
+    best = difflib.get_close_matches(path, candidates, n=1, cutoff=0.5)
+    if best:
+        return f"{message}; closest bindable path: {best[0]}"
+    # Nothing similar (e.g. "label" where only "metric" binds): name what this tool does allow.
+    if candidates:
+        shortest = sorted(candidates, key=lambda p: (len(p), p))[:5]
+        return f"{message}; bindable paths include: {', '.join(shortest)}"
+    return message
 
 
 def computed(binding, ev, ctx):
@@ -593,6 +624,8 @@ def check_sentence(sentence, at, ctx, require_binding):
     if issues:
         return issues, None
     text = PLACEHOLDER.sub(lambda match: values[match.group(1)], template)
+    if ctx["language"] == "zh":
+        text = CJK_GAP.sub("", text)
     return [], {
         "text": text,
         "evidence_refs": list(dict.fromkeys(refs)),

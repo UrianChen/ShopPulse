@@ -4,11 +4,35 @@ import type { Content, Step, SuggestedQuery } from './types';
 
 export const DONE = ['ready', 'ready_with_warnings', 'failed'];
 export const modes: Record<string, string> = {
-  deterministic: '确定性摘要',
-  native_tools: '模型辅助 · 原生工具',
-  restricted_json: '模型辅助 · 受限 JSON',
-  narrative: '模型辅助 · 固定分析流程',
+  deterministic: '系统摘要（未使用 AI）',
+  native_tools: 'AI 分析',
+  restricted_json: 'AI 分析 · 兼容模式',
+  narrative: 'AI 分析 · 固定流程',
 };
+// What an error code means for the reader; the code itself stays in the element's title.
+const errorTexts: Record<string, string> = {
+  EVIDENCE_VALIDATION_FAILED: 'AI 的回答没通过数字核对，下面是系统直接算出的数字。',
+  PARENT_VALIDATION_FAILED: 'AI 的回答没通过数字核对，下面是系统直接算出的数字。',
+  EVIDENCE_INVALID: 'AI 引用的数据不符合要求，已改用系统摘要。',
+  EVIDENCE_SCOPE: 'AI 引用的数据超出了本报告的范围，已改用系统摘要。',
+  TIMEOUT: 'AI 服务响应超时，已改用系统摘要。',
+  BUDGET_EXCEEDED: 'AI 分析达到用量上限，已改用系统摘要。',
+  TOOL_BUDGET: 'AI 分析达到用量上限，已改用系统摘要。',
+  MODEL_CONFIG_CHANGED: '模型配置已修改，原来的配置不能继续使用。',
+  CONSENT_REQUIRED: '需要管理员在模型设置中确认数据授权。',
+  CREDENTIAL_UNAVAILABLE: '服务器无法读取模型密钥，请联系管理员。',
+  NO_MODEL: '没有选择 AI 模型。',
+  OUT_OF_SCOPE: '这个问题超出了本报告的范围。',
+  MISSING_DATA: '本报告没有回答这个问题所需的数据。',
+  METRICS_FAILED: '指标计算没有完成。',
+  EXPORT_RENDER_FAILED: '导出文件没有生成成功。',
+  LEASE_RETRIES_EXHAUSTED: '任务多次中断，已停止。',
+};
+
+/** A sentence for an error code; unknown codes get the general AI fallback sentence. */
+export function errorText(code: string) {
+  return t(errorTexts[code] ?? 'AI 服务暂时不可用，已改用系统摘要。');
+}
 export const states: Record<string, string> = {
   queued: '等待执行',
   computing: '计算指标',
@@ -17,6 +41,7 @@ export const states: Record<string, string> = {
   ready_with_warnings: '已完成 · 请查看限制',
   failed: '执行失败',
   running: '正在回答',
+  completed: '已完成',
 };
 export const ruleNames: Record<string, string> = {
   SALES_CHANGE: '净销售额波动',

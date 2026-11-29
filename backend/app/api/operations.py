@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api import responses as out
-from app.api.dependencies import WorkspaceContext, current_workspace, envelope, mutation_workspace
+from app.api.dependencies import WorkspaceContext, admin_mutation, admin_workspace, envelope
 from app.api.imports import scoped
 from app.api.routes import job_data
 from app.core.errors import AppError
@@ -61,7 +61,7 @@ def settings_data(row):
 @router.get("/settings", response_model=out.Envelope[out.WorkspaceSettings])
 def settings_get(
     request: Request,
-    actor: WorkspaceContext = Depends(current_workspace),
+    actor: WorkspaceContext = Depends(admin_workspace),
     db: Session = Depends(db_session),
 ):
     return envelope(request, settings_data(db.get(Workspace, actor.workspace_id)))
@@ -71,7 +71,7 @@ def settings_get(
 def settings_put(
     payload: SettingsInput,
     request: Request,
-    actor: WorkspaceContext = Depends(mutation_workspace),
+    actor: WorkspaceContext = Depends(admin_mutation),
     db: Session = Depends(db_session),
 ):
     row = db.get(Workspace, actor.workspace_id, with_for_update=True)
@@ -88,7 +88,7 @@ def settings_put(
 @router.get("/status", response_model=out.Envelope[out.ServiceStatus])
 def status(
     request: Request,
-    actor: WorkspaceContext = Depends(current_workspace),
+    actor: WorkspaceContext = Depends(admin_workspace),
     db: Session = Depends(db_session),
 ):
     counts = dict(
@@ -136,7 +136,7 @@ def status(
 def audit_get(
     request: Request,
     offset: int = 0,
-    actor: WorkspaceContext = Depends(current_workspace),
+    actor: WorkspaceContext = Depends(admin_workspace),
     db: Session = Depends(db_session),
 ):
     if offset < 0:
@@ -151,7 +151,10 @@ def audit_get(
     return envelope(
         request,
         [
-            {k: getattr(r, k) for k in ("id", "action", "target_id", "details", "created_at")}
+            {
+                k: getattr(r, k)
+                for k in ("id", "action", "actor", "target_id", "details", "created_at")
+            }
             for r in rows
         ],
     )
@@ -162,7 +165,7 @@ def job_action(
     job_id: uuid.UUID,
     action: Literal["cancel", "retry"],
     request: Request,
-    actor: WorkspaceContext = Depends(mutation_workspace),
+    actor: WorkspaceContext = Depends(admin_mutation),
     db: Session = Depends(db_session),
 ):
     row = scoped(db, Job, job_id, actor, lock=True)
@@ -185,7 +188,7 @@ def deletion_preview(
     kind: Literal["report", "dataset", "cost", "upload"],
     target: uuid.UUID,
     request: Request,
-    actor: WorkspaceContext = Depends(current_workspace),
+    actor: WorkspaceContext = Depends(admin_workspace),
     db: Session = Depends(db_session),
 ):
     return envelope(request, lifecycle.deletion_plan(db, actor, kind, target))
@@ -197,7 +200,7 @@ def deletion_execute(
     target: uuid.UUID,
     payload: Confirm,
     request: Request,
-    actor: WorkspaceContext = Depends(mutation_workspace),
+    actor: WorkspaceContext = Depends(admin_mutation),
     db: Session = Depends(db_session),
 ):
     lifecycle.idle_lock(db, actor.workspace_id)
@@ -214,7 +217,7 @@ def deletion_execute(
 @router.get("/cleanup", response_model=out.Envelope[out.CleanupPlan])
 def cleanup_preview(
     request: Request,
-    actor: WorkspaceContext = Depends(current_workspace),
+    actor: WorkspaceContext = Depends(admin_workspace),
     db: Session = Depends(db_session),
 ):
     return envelope(request, lifecycle.cleanup_plan(db, actor.workspace_id))
@@ -224,7 +227,7 @@ def cleanup_preview(
 def cleanup_execute(
     payload: Confirm,
     request: Request,
-    actor: WorkspaceContext = Depends(mutation_workspace),
+    actor: WorkspaceContext = Depends(admin_mutation),
     db: Session = Depends(db_session),
 ):
     lifecycle.idle_lock(db, actor.workspace_id)

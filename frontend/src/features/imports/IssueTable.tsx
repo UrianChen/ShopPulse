@@ -22,8 +22,7 @@ export function IssueTable({ issues, offset, onOffset }: Props) {
               <tr>
                 <th>{t('行号')}</th>
                 <th>{t('等级')}</th>
-                <th>{t('规则')}</th>
-                <th>{t('处理建议')}</th>
+                <th>{t('问题与处理建议')}</th>
               </tr>
             </thead>
             <tbody>
@@ -39,10 +38,7 @@ export function IssueTable({ issues, offset, onOffset }: Props) {
                           : t('警告')}
                     </span>
                   </td>
-                  <td>
-                    <code>{i.code}</code>
-                  </td>
-                  <td>{message(i.message)}</td>
+                  <td title={i.code}>{message(i.message)}</td>
                 </tr>
               ))}
             </tbody>

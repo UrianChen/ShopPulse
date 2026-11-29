@@ -6,9 +6,9 @@ This document describes the implementation in the current ShopPulse source code 
 
 [Technology stack](#technology-stack) · [Architecture and directories](#architecture-and-directories) · [Data and jobs](#data-and-jobs) · [Import and metric definitions](#import-and-metric-definitions) · [Agent and model boundaries](#agent-and-model-boundaries) · [Recommendation tracking, merchant notes and scheduled reports](#recommendation-tracking-merchant-notes-and-scheduled-reports) · [Exports](#exports) · [API and frontend](#api-and-frontend) · [Local development](#local-development) · [Operations and troubleshooting](#operations-and-troubleshooting) · [Sample data and reproduction](#sample-data-and-reproduction)
 
-The current release is a desktop web application with a single-shop default workspace and requires a window width of at least 1024px. There is no built-in account system and no one-click Windows installer. The database must be PostgreSQL and cannot be replaced with SQLite.
+The current release is a desktop web application with a single-shop default workspace and requires a window width of at least 1024px. All accounts share this one shop, and there is no one-click Windows installer. The database must be PostgreSQL and cannot be replaced with SQLite.
 
-Implementation baseline: database migration `0003_agent_v3`, metrics engine `2.1.0`, metric definitions `1.0`, anomaly rules `1.0`, prompts `3.1`, evidence grammar `3.0`, tools `3.0`, consent scope `2.0`. The authoritative dependency versions are in `backend/uv.lock` and `frontend/package-lock.json`.
+Implementation baseline: database migration `0004_accounts`, metrics engine `2.1.0`, metric definitions `1.0`, anomaly rules `1.0`, prompts `3.1`, evidence grammar `3.1`, tools `3.0`, consent scope `2.0`. The authoritative dependency versions are in `backend/uv.lock` and `frontend/package-lock.json`.
 
 ## Technology stack
 
@@ -71,7 +71,7 @@ flowchart LR
 | `frontend/src/features`, `components`, `lib`, `test` | Feature pages (one directory per page), shared components, API wrappers and types, query keys, Chinese and English messages, test utilities and fixtures |
 | `frontend/scripts`, `openapi.json` | Translation completeness and bundle size checks, API document snapshot (the source for generated request types) |
 | `samples`, `scripts`, `docs` | Sample data, maintenance scripts, documentation and screenshots |
-| `licenses`, `deploy`, `compose*.yaml` | Third-party licenses, Nginx configuration, deployment definitions |
+| `licenses`, `deploy`, `compose*.yaml` | Third-party licenses, Nginx and Caddy configuration, deployment definitions |
 
 ## Data and jobs
 
@@ -98,7 +98,7 @@ Business records are scoped by a server-determined `workspace_id`. Table definit
 | `jobs` / `worker_pulses` | Queue, idempotency keys, leases, heartbeats; indexed on status/available_at for claiming |
 | `exports` / `audit_events` | Export file status and expiry, operation audit summaries |
 
-Publishing freezes field mappings, definitions and costs. A report freezes its query, rules, evidence, model configuration and consent scope. New files do not rewrite old reports; a new revision keeps the series ID and increments revision. Import drafts, model configurations, shop settings, action items and schedules all use `expected_revision`/`revision` to prevent overwrites. Identical input fingerprints reuse the same data version. Migration `0001_initial` creates the original 19 tables, `0002_agent_v2` adds the three tables for action items, notes and schedules together with columns for protocol, language, trace and so on, and `0003_agent_v3` adds the review model column to model configurations. Later schema changes are added as new migrations.
+Publishing freezes field mappings, definitions and costs. A report freezes its query, rules, evidence, model configuration and consent scope. New files do not rewrite old reports; a new revision keeps the series ID and increments revision. Import drafts, model configurations, shop settings, action items and schedules all use `expected_revision`/`revision` to prevent overwrites. Identical input fingerprints reuse the same data version. Migration `0001_initial` creates the original 19 tables, `0002_agent_v2` adds the three tables for action items, notes and schedules together with columns for protocol, language, trace and so on, `0003_agent_v3` adds the review model column to model configurations, and `0004_accounts` adds the user and session tables and the audit actor. Later schema changes are added as new migrations.
 
 ```text
 Import: mapping_required → validating → review_required / ready → publishing → published
@@ -324,6 +324,22 @@ The implementation is in [protocols.py](../backend/app/providers/protocols.py). 
 
 When creating a report, Chinese or English can be selected, with the interface language as the default. The language determines the writing language required by the prompts, the server-rendered labels (rules, states, warnings, metric names, review results, note types), the percentage-point unit, the estimate marker, fact sentences, fixed limitation notes and the limitation notes of anomaly rules. Exports likewise output section titles, table headers, units, chart text and the `lang` attribute in the report language. Product names, merchant notes and report titles stay in their original text.
 
+### Accounts and permissions
+
+Accounts are either administrators or ordinary users, and all users share the shop's data, reports and schedules. Administrators can also open Model settings, Operations (service status, retrying and cancelling jobs, shop and retention settings, cleanup and deletion, the audit log) and Users (creating users, changing roles, disabling accounts, resetting passwords); these endpoints return 403 to ordinary users, and their pages are not shown. Administrators create, edit, test, confirm and delete model configurations, which the whole shop shares: every user can choose them for reports, follow-up questions and schedules. The API returns names, addresses and capabilities, never keys.
+
+Every endpoint except the health checks and sign-in requires a session. Session tokens are random and live in an HttpOnly, SameSite=Lax cookie (Secure on HTTPS deployments); the database stores only their SHA-256. A session lasts 14 days and ends on sign-out, on a password change (for other browsers), or when an administrator resets the password or disables the account. Passwords are stored with scrypt (N=2^14, r=8, p=1, random salt) and must be 8–128 characters. Five wrong passwords in a row lock a username for 15 minutes, and unknown usernames fail exactly like wrong passwords. Users cannot disable themselves or change their own role, and at least one enabled administrator always remains. The audit log records who acted.
+
+Create the first administrator on the server from the command line. The password is entered interactively, so it never appears in arguments or the shell history:
+
+```bash
+docker compose exec api python -m app.cli create-user --username admin --role admin
+# Forgotten password or locked account: reset the password and re-enable the account
+docker compose exec api python -m app.cli set-password --username admin
+```
+
+For a native setup, run `uv run python -m app.cli ...` in the backend directory.
+
 ### Credentials and outbound access
 
 API keys are protected with AES-256-GCM, HKDF-SHA256 and a secret master key. The associated data binds the workspace, configuration ID and key version. Keys are passed to the model subprocess through stdin and are never echoed or logged. By default, models can only use public HTTPS on port 443: DNS results are validated on every connection, connections go to a pinned IP, TLS is verified, private, reserved and transition ranges are rejected, and redirects and environment proxies are rejected. Exact internal origins are authorized with `MODEL_ALLOWED_ORIGINS`. Logs do not record request bodies, credentials or full provider replies. 422 errors do not serialize Pydantic details, to avoid leaking a submitted key.
@@ -346,7 +362,7 @@ Exports share the frozen report, do not call the model again, and are rendered i
 
 ## API and frontend
 
-The interface prefix is `/api/v1`. Success returns `{"data":...,"meta":{"request_id":"..."}}`, and errors return `{"error":{"code":"...","message":"...","retryable":false},"meta":...}`; 204 responses, downloads and SSE are exceptions. Write requests need an exact Origin. Reports, follow-up questions and exports use an `Idempotency-Key` of 8–128 characters, and reusing a key with different parameters returns 409.
+The interface prefix is `/api/v1`. Success returns `{"data":...,"meta":{"request_id":"..."}}`, and errors return `{"error":{"code":"...","message":"...","retryable":false},"meta":...}`; 204 responses, downloads and SSE are exceptions. Every endpoint except the health checks and sign-in requires a session, and write requests also need an exact Origin. Reports, follow-up questions and exports use an `Idempotency-Key` of 8–128 characters, and reusing a key with different parameters returns 409.
 
 | Resource | Main paths |
 | --- | --- |
@@ -395,9 +411,9 @@ In this example, the `title` value means "Business weekly report", and the `data
 
 A follow-up question request is `{"question":"What should I review about refunds?"}`, and an export request is `{"format":"html"}` (markdown and pdf are also accepted). The SSE stream checks for steps once per second, sends `event: step`, sends `event: done` when the run ends, sends a comment heartbeat every 10 seconds, and sends `event: timeout` after 600 seconds. Cleanup or linked deletion requires a GET preview first, then a POST of `{"token":"value returned by the preview","confirmation":"确认删除"}` (the required value `确认删除` means "confirm deletion"). Changes to linked resources or configuration invalidate old tokens. HTTP 202 only means that the job has been submitted and must not be treated as business success; the final outcome is determined by the resource status and error code.
 
-Frontend pages are Overview, Data, Dashboard, Reports, Automation, Models and Operations. They are lazy-loaded by route, with one directory per page. A single source file has at most 300 lines (ESLint `max-lines`), and chart components only receive data and do not send requests. `lib/api.ts` centralizes requests. Request bodies and response types are all generated into `lib/schema.ts` from `frontend/openapi.json` by `npm run api:types` (`scripts/export_openapi.py` exports that file from the backend, and CI checks that neither is stale). Response structures are declared with Pydantic in [api/responses.py](../backend/app/api/responses.py), which only describes the existing output of the interfaces and does not change it: [response_guard.py](../backend/tests/response_guard.py) compares the serialized results before and after the declaration byte by byte on every test request. Free-form structures such as report content, evidence and snapshots are `{ [key: string]: unknown }` in the generated types, and `lib/types.ts` uses `Refine` to add the fields that pages read. Query keys and polling rules are centralized in `lib/queries.ts` (detail keys hang under list keys, so one invalidation refreshes both; polling happens only when existing data shows a job in progress, and load failures do not retry indefinitely). Dates, error messages and loading states use `lib/dates.ts` and `components/`. The URL preserves Dashboard filters. `lib/i18n.ts` and the message dictionary manage Chinese and English, localStorage stores only `shoppulse.language`, and switching language does not remount pages, lose form input, or translate user data and historical reports. Pages poll through TanStack Query, and the report run trace additionally subscribes to SSE with `EventSource`, falling back to polling when the browser does not support it or the connection fails. React handles formatting and drawing and does not recalculate authoritative amounts. New states or error messages must be added to both the Chinese and English messages, and translations should not be frozen at module initialization. `npm run check:i18n` finds Chinese strings without an English translation (including label tables later passed to `t()`), and `--strict` also rejects translations that are no longer used. When the same Chinese text has different meanings in different contexts, different Chinese keys are used to distinguish them. The report evidence drawer shows readable summaries for derived calculations, hypothesis tests, history windows and earlier-period recheck evidence, and keeps the raw data.
+Frontend pages are Sign-in, Overview, Data, Dashboard, Reports, Automation and My account, plus Models, Operations and Users for administrators. They are lazy-loaded by route, with one directory per page. A single source file has at most 300 lines (ESLint `max-lines`), and chart components only receive data and do not send requests. `lib/api.ts` centralizes requests. Request bodies and response types are all generated into `lib/schema.ts` from `frontend/openapi.json` by `npm run api:types` (`scripts/export_openapi.py` exports that file from the backend, and CI checks that neither is stale). Response structures are declared with Pydantic in [api/responses.py](../backend/app/api/responses.py), which only describes the existing output of the interfaces and does not change it: [response_guard.py](../backend/tests/response_guard.py) compares the serialized results before and after the declaration byte by byte on every test request. Free-form structures such as report content, evidence and snapshots are `{ [key: string]: unknown }` in the generated types, and `lib/types.ts` uses `Refine` to add the fields that pages read. Query keys and polling rules are centralized in `lib/queries.ts` (detail keys hang under list keys, so one invalidation refreshes both; polling happens only when existing data shows a job in progress, and load failures do not retry indefinitely). Dates, error messages and loading states use `lib/dates.ts` and `components/`. The URL preserves Dashboard filters. `lib/i18n.ts` and the message dictionary manage Chinese and English, localStorage stores only `shoppulse.language`, and switching language does not remount pages, lose form input, or translate user data and historical reports. Pages poll through TanStack Query, and the report run trace additionally subscribes to SSE with `EventSource`, falling back to polling when the browser does not support it or the connection fails. React handles formatting and drawing and does not recalculate authoritative amounts. New states or error messages must be added to both the Chinese and English messages, and translations should not be frozen at module initialization. `npm run check:i18n` finds Chinese strings without an English translation (including label tables later passed to `t()`), and `--strict` also rejects translations that are no longer used. When the same Chinese text has different meanings in different contexts, different Chinese keys are used to distinguish them. The report's "Source" drawer first explains in plain words the period, the numbers used (field paths become names such as "Current Net sales") and how a hypothesis test is judged; IDs, hashes, field paths and the raw record sit under "Technical details", folded by default. Error codes appear as sentences in the interface, with the code kept in the element's title, and dashboard metric cards carry a one-line definition. Rendered Chinese report sentences drop spaces between two Chinese characters and keep those next to numbers and Latin text.
 
-Styles use CSS Modules (one `*.module.css` per page or component) plus three global stylesheets: [tokens.css](../frontend/src/styles/tokens.css) contains the design tokens for all colors, corner radii, shadows and spacing (colors are named by hue and CIE L* lightness, and colors with a ΔE2000 difference below 2 are merged into one token), while `global.css` and `tables.css` hold element-level base styles. Component tests (Vitest + Testing Library) use MSW to replay [src/test/api.json](../frontend/src/test/api.json). That file is recorded by the backend test `test_visual_fixtures.py`, which calls the real API; after an interface changes, simply record it again, and any request that gets no response fails the test. Visual regression (`npm run test:visual`) uses the same recorded data on the build output to capture full-page screenshots of 12 pages each in Chinese and English, and runs axe checks on each page (serious and critical issues fail). Font rendering varies by system, so baselines are saved per platform, and the Linux baselines are generated in the Playwright container used by CI (`npm run test:visual:linux -- --update-snapshots=all`).
+Styles use CSS Modules (one `*.module.css` per page or component) plus three global stylesheets: [tokens.css](../frontend/src/styles/tokens.css) contains the design tokens for all colors, corner radii, shadows and spacing (colors are named by hue and CIE L* lightness, and colors with a ΔE2000 difference below 2 are merged into one token), while `global.css` and `tables.css` hold element-level base styles. Component tests (Vitest + Testing Library) use MSW to replay [src/test/api.json](../frontend/src/test/api.json). That file is recorded by the backend test `test_visual_fixtures.py`, which calls the real API; after an interface changes, simply record it again, and any request that gets no response fails the test. Visual regression (`npm run test:visual`) uses the same recorded data on the build output to capture full-page screenshots of 15 pages each in Chinese and English, and runs axe checks on each page (serious and critical issues fail). Font rendering varies by system, so only Linux baselines are kept; on any system they are checked and generated in the Playwright container used by CI (`npm run test:visual:linux`, adding `-- --update-snapshots=all` to update; Docker required).
 
 ## Local development
 
@@ -418,6 +434,7 @@ Set-Location backend
 uv sync --frozen
 uv run playwright install chromium
 uv run alembic upgrade head
+uv run python -m app.cli create-user --username admin --role admin  # prompts for the password
 Set-Location ../frontend
 npm ci
 ```
@@ -454,7 +471,7 @@ APP_PUBLIC_URL=http://localhost:5173
 STORAGE_ROOT=data
 ```
 
-4. In backend, run `uv sync --frozen`, `uv run playwright install chromium` and `uv run alembic upgrade head`; in frontend, run `npm ci`. On Linux, install Chromium with `--with-deps`.
+4. In backend, run `uv sync --frozen`, `uv run playwright install chromium` and `uv run alembic upgrade head`, then create an administrator with `uv run python -m app.cli create-user --username admin --role admin`; in frontend, run `npm ci`. On Linux, install Chromium with `--with-deps`.
 5. Start the API, Worker and frontend with the three terminal commands above and open `http://localhost:5173`. Check `http://127.0.0.1:8000/api/v1/health/ready`, and confirm on the Operations page that the Worker is online.
 
 This approach is a native development setup; stop each process with Ctrl+C in its terminal. There is no automatic installer or Windows service management yet. Do not assume that an existing Docker data volume is the data of the local PostgreSQL; the two instances are independent. `scripts/backup.py` only serves Compose instances. A native deployment must back up the database, STORAGE_ROOT and keys together after stopping application writes.
@@ -486,15 +503,17 @@ npm run check:i18n -- --strict
 npm test
 npm run build
 npm run check:bundle  # entry gzip ≤ 135 kB, other chunks ≤ 40 kB
-npm run test:visual   # local platform baseline; npm run test:visual:linux runs in the Linux container used by CI
+npm run test:visual:linux   # runs in the Linux container used by CI; requires Docker
 # After a backend interface change: run export_openapi.py in the root directory, then npm run api:types in the frontend directory
 npx playwright install chromium
 $env:E2E_BASE_URL = 'http://localhost:8080'
+$env:E2E_USERNAME = 'admin'                 # an administrator of the test instance
+$env:E2E_PASSWORD = '<that administrator password>'
 $env:E2E_MODEL_BASE_URL = 'http://mock-provider:8099/v1'
 npm run test:e2e
 ```
 
-The backend has 273 pytest cases, which run real migrations in a random PostgreSQL schema and compare every JSON response against the declared response structure. The frontend has 24 Vitest cases, 24 visual regression screenshots and 7 Playwright end-to-end cases. The line and branch coverage thresholds for the metrics and normalization modules are both 90%. The main regression areas are amount precision and allocation conservation, conservation of mix and rate decompositions, unit rules for computed bindings, hypothesis verdicts and cross-period rechecks, patch repair and review, CSV/XLSX equivalence, field and resource boundaries, version freezing, real HTTP and subprocess pipes for the three protocols, crash recovery and cancellation, outbound policy, credential encryption and rotation, forged evidence, scheduling and push, consent upgrades, English exports, linked cleanup and offline exports. The test role needs permission to create and drop schemas, and PDF tests need Chromium. Browser tests cover import, Dashboard, models, reports, exports, operations and both languages, with trace turned off to avoid capturing credentials in configuration forms. Model flows are skipped when `E2E_MODEL_BASE_URL` is not configured.
+The backend has 285 pytest cases, which run real migrations in a random PostgreSQL schema and compare every JSON response against the declared response structure. The frontend has 28 Vitest cases, 30 visual regression screenshots and 7 Playwright end-to-end cases. The line and branch coverage thresholds for the metrics and normalization modules are both 90%. The main regression areas are amount precision and allocation conservation, conservation of mix and rate decompositions, unit rules for computed bindings, hypothesis verdicts and cross-period rechecks, patch repair and review, CSV/XLSX equivalence, field and resource boundaries, version freezing, real HTTP and subprocess pipes for the three protocols, crash recovery and cancellation, outbound policy, credential encryption and rotation, forged evidence, scheduling and push, consent upgrades, English exports, linked cleanup, offline exports, and sign-in, lockout, session expiry and role permissions. The test role needs permission to create and drop schemas, and PDF tests need Chromium. Browser tests sign in as an administrator of the test instance and cover import, Dashboard, models, reports, exports, operations and both languages, with trace turned off to avoid capturing credentials in configuration forms. Model flows are skipped when `E2E_MODEL_BASE_URL` is not configured.
 
 ### Agent evaluation
 
@@ -589,6 +608,7 @@ Native processes read the root `.env`, and environment variables take precedence
 | --- | --- |
 | `APP_PUBLIC_URL` | Native `http://localhost:5173`; the allowed Origin for write requests |
 | `COMPOSE_PORT` / `COMPOSE_PUBLIC_URL` | `8080` / `http://localhost:8080`; must be changed together |
+| `PUBLIC_HOST` | Domain name for a server deployment, used by the HTTPS proxy in `compose.public.yaml` |
 | `DATABASE_HOST/PORT/NAME/USER` | Native `127.0.0.1:5433`, `shoppulse`; container `db:5432` |
 | `DATABASE_PASSWORD_FILE` / `CREDENTIAL_MASTER_KEY_FILE` | Database password file / credential master key file (shared by model keys and webhook URLs) |
 | `CREDENTIAL_KEY_VERSION` / `CREDENTIAL_OLD_KEYS` | Current key version / mapping of old versions to file paths |
@@ -605,9 +625,24 @@ Native processes read the root `.env`, and environment variables take precedence
 | `SCHEDULER_ENABLED` | `true`; when turned off, the Worker does not run scheduled reports |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Optional; OpenTelemetry OTLP/HTTP export address |
 
-Compose starts services in the order db → migrate → api / worker / web, and migrate exiting with 0 is normal. By default only Web listens, on `127.0.0.1:8080`, and Nginx reverse-proxies `/api/` (upload limit 21 MiB; SSE relies on the API's `X-Accel-Buffering: no` and heartbeats). Remote deployments need HTTPS and deployment-level access control, and Origin validation does not replace permission control. A second instance needs its own directory, keys, project name and port.
+Compose starts services in the order db → migrate → api / worker / web, and migrate exiting with 0 is normal. By default only Web listens, on `127.0.0.1:8080`, and Nginx reverse-proxies `/api/` (upload limit 21 MiB; SSE relies on the API's `X-Accel-Buffering: no` and heartbeats). Remote deployments need HTTPS. A second instance needs its own directory, keys, project name and port.
 
 The configuration implementation is in [core/config.py](../backend/app/core/config.py), and container parameters are in [compose.yaml](../compose.yaml). API readiness checks both the database and the migration version. The API and Worker use a non-root user, a read-only root file system and dedicated writable volumes. Relative secret and storage paths are relative to the repository root and cannot depend on the calling terminal's current directory.
+
+### Server deployment
+
+A server needs Linux, Docker Engine and Compose v2. Two cores and 4 GB of memory are enough: the Worker runs one job at a time, and the PDF export and metric subprocesses are each capped at 1.5 GiB. Clone the repository, run `init_secrets.py` or copy in the existing `secrets/`, and write to `.env`:
+
+```bash
+PUBLIC_HOST=shop.example.com
+COMPOSE_PUBLIC_URL=https://shop.example.com
+```
+
+```bash
+docker compose -f compose.yaml -f compose.public.yaml up -d --build
+```
+
+`compose.public.yaml` adds a Caddy proxy (configured in [deploy/Caddyfile](../deploy/Caddyfile)) that listens on 80/443, obtains and renews Let's Encrypt certificates automatically, and redirects HTTP to HTTPS. The domain must resolve to the server, and the firewall must allow 80/443; without a domain, an IP-based name such as `<IP with dashes>.sslip.io` works. In production mode any non-local address must use HTTPS, and `COMPOSE_PUBLIC_URL` must match the browser address exactly, or Origin validation rejects write requests. After startup, create the first administrator as described in [accounts and permissions](#accounts-and-permissions); a public deployment can additionally restrict source IPs in the cloud firewall. Pass both `-f` files to every later `docker compose` command.
 
 ### Cleanup, backup and upgrade
 
@@ -635,7 +670,8 @@ Before upgrading, back up and record the image and key versions, then run `docke
 | Issue | Action |
 | --- | --- |
 | Page does not open | Check Docker and `docker compose ps`; view logs with `docker compose logs --tail 50 api worker` |
-| Job stays queued | Check the Worker heartbeat on the Operations page; run `python scripts/smoke_test.py` |
+| Job stays queued | Check the Worker heartbeat on the Operations page; set an administrator's `SHOPPULSE_USERNAME` and `SHOPPULSE_PASSWORD`, then run `python scripts/smoke_test.py` |
+| Forgotten password or locked account | An administrator resets it under Users; administrators use `app.cli set-password` for themselves |
 | Cannot publish data | Fix blocking issues, confirm warnings, save the latest fields and definitions, and validate again |
 | CSV/XLSX parsed incorrectly | Check the encoding, delimiter, sheet and header row |
 | Model connection passes but the report degrades | Check the error code and run record, and check timeouts, budgets and evidence validation; calculated results are still kept |

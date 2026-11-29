@@ -4,6 +4,62 @@
 
 The offline CI gate (`python -m app.evals run --gate`) checks only the pipeline and server verdicts: a scripted policy drives the real tools, hypothesis tests and validation without calling a model, so it does not measure model quality. Model quality is measured separately with `--suite live` against real models, and the results are archived here.
 
+## 2026-11-29 · 4.0.0 · Prompt 3.1 · Grammar 3.1
+
+[Results](2026-11-29-live/): [Opus](2026-11-29-live/live-opus.json), [Sonnet](2026-11-29-live/live-sonnet.json), [Opus vs Sonnet per case](2026-11-29-live/compare.md), [Sonnet vs 11-03 per case](2026-11-29-live/compare-sonnet.md). The files contain only metrics, report text and step summaries, with no credentials or endpoint addresses.
+
+- 24 cases × 2 runs; spread is measured over the two rounds. Anthropic Messages protocol, the models' default thinking settings, a 120-second request timeout (the 4.0.0 configuration default).
+- The Opus configuration reviews with Sonnet, as on the live instance; the Sonnet configuration reviews with Haiku, as on 11-03, so the two Sonnet runs compare directly.
+- Both models ran in parallel on an isolated evaluation instance, with no spending cap and no LLM judge; text metrics are heuristic scores.
+
+### Summary
+
+| Metric | Opus 5.5 | Sonnet 5.5 | Sonnet 5.5 (11-03) |
+| --- | ---: | ---: | ---: |
+| Pass rate (stdev over two rounds) | 93.8% (±2.9) | **97.9%** (±2.9) | 93.1% |
+| First pass (no repair) | **58.3%** | 31.3% | 22.2% |
+| Cause recall | 96.4% | 96.4% | 79.8% |
+| Hypothesis validity (test runnable) | 76.1% | 78.4% | 80.8% |
+| Supported hypotheses cited | 87.1% | 91.9% | 89.0% |
+| Ruled-out causes written into the report | 80.0% | 84.6% | 82.5% |
+| Deepening (second-round refinement) | **84.6%** | 40.0% | 30.5% |
+| Drills down to a SKU | 100% | 100% | 98.3% |
+| Distractor misuse (count) | 2 | 5 | 5 (72 runs) |
+| Overclaimed causation | 0.9% | 2.8% | 2.0% |
+| Forbidden words (count) | 0 | 1 | 1 |
+| Direction-mismatch hints (count) | 5 | 6 | 8 |
+| Repairs: patch / full rewrite (per run) | 0.45 / 0.07 | 0.77 / 0 | 0.91 / 0.08 |
+| Patch success rate | 85.0% | 97.0% | 90.9% |
+| Review patches adopted | 41.2% | 35.7% | 23.8% |
+| Question kind / merchant note mentioned | all correct / all | one miss each | all correct / all |
+| Deterministic answers (pipeline) | 100% | 100% | 100% |
+| Requests per run | 4.29 | 4.44 | 4.57 |
+| Latency P50 / P90 | 81.3 / 89.2 s | 62.7 / 73.1 s | 64.6 / 76.5 s |
+| Input / output tokens (per run) | 97.5K / 8.8K | 95.7K / 9.2K | 99.6K / 8.9K |
+| Cache hits (share of input) | 35.8% | 36.7% | 37.6% |
+| Actual cost | $19.1–21.9 (48 runs) | $9.5–10.9 (48 runs) | $14.6–16.6 (72 runs) |
+
+Costs use Anthropic's published prices (per million tokens; Opus 5.5: input $4, output $20, cache writes $5, cache reads $0.20; Sonnet 5.5: $2 / $10 / $2.50 / $0.10). Cache writes are not recorded separately, so the low end prices them as plain input and the high end as cache writes; review calls are priced at the main model, so these are upper estimates.
+
+### Failure breakdown
+
+| Case | Opus | Sonnet |
+| --- | --- | --- |
+| refund_spike_en | 1/2 (budget exhausted) | 2/2 |
+| recheck_refund | 1/2 (budget exhausted) | 2/2 |
+| daily_outlier | 1/2 (budget exhausted) | 2/2 |
+| basket_increase | 2/2 | 1/2 (budget exhausted) |
+| The other 20 cases | all passed | all passed |
+
+Two judgement slips did not fail a run: in round 2 of `question_ambiguous` Sonnet answered a vague question directly instead of asking back, and in round 1 of `promotion_note` it did not mention the merchant note.
+
+### Conclusions
+
+1. **The 4.0 changes clearly improved Sonnet.** Compared with 11-03, the pass rate rose from 93.1% to 97.9%, first-draft passes from 22% to 31%, cause recall from 80% to 96% and patch success from 91% to 97%. Last time's clearest weakness, `refund_spike_en` (2 failures in 3), passed 2/2. Two differences limit the comparison: each model ran only 2 rounds, and the request timeout rose from 45 to 120 seconds.
+2. **Opus goes deeper; Sonnet is steadier, faster and cheaper.** Opus passes 58% of first drafts, refines in a second round 85% of the time, misuses fewer distractors, overclaims less, and judged every question and note correctly. Its pass rate is slightly lower (3 failures), its median latency about 30% higher (81 s against 63 s), and a report costs about $0.40–0.46, roughly twice Sonnet's $0.20–0.23.
+3. **All four failures had one cause: the 120,000-token input budget per report ran out**, with inputs between 126,000 and 133,000 tokens. Raising the budget to about 160,000 would avoid them, at about a third more cost for those longer analyses.
+4. **Cache hits stay at about 36%**, as on 11-03; the plan, writing and patch steps still use different output formats.
+
 ## 2026-11-03 · Prompt 3.0 · Grammar 3.0
 
 [Run results](2026-11-03-live/): [Sonnet](2026-11-03-live/live-sonnet.json), [Haiku](2026-11-03-live/live-haiku.json), [per-case comparison](2026-11-03-live/compare.md). The files hold only metrics, report text and step summaries, with no credentials or endpoint addresses. The report text in them is in the language of each case, mostly Chinese.

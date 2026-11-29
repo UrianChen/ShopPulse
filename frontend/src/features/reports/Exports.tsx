@@ -1,3 +1,4 @@
+import { errorText } from './labels';
 import { t, useLanguage, locale, message } from '../../lib/i18n';
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -88,7 +89,7 @@ export function Exports({ reportId }: { reportId: string }) {
               </a>
             ) : row.error_code ? (
               <span>
-                {row.error_code} {t('· 可重新生成')}
+                <span title={row.error_code}>{errorText(row.error_code)}</span> {t('· 可重新生成')}
               </span>
             ) : null}
             <small>

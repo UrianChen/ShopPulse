@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, FileBarChart2, LoaderCircle } from 'lucide-react';
 import { ErrorNotice } from '../../components/ErrorNotice';
+import { useIsAdmin } from '../auth/useMe';
 import { api } from '../../lib/api';
 import { day, lastDay } from '../../lib/dates';
 import { getLanguage, t, useLanguage } from '../../lib/i18n';
@@ -33,6 +34,7 @@ export function ReportForm({
   preset?: Preset;
 }) {
   useLanguage();
+  const admin = useIsAdmin();
   const navigate = useNavigate();
   const first = versions.find(v => v.id === parent?.dataset_id) ?? versions[0];
   const end = first.snapshot.config.options.coverage_end_exclusive.slice(0, 10);
@@ -197,7 +199,7 @@ export function ReportForm({
             <label className={cx(ui.field, forms.field)}>
               {t('分析模型')}
               <select value={model} onChange={e => setModel(e.target.value)}>
-                <option value="">{t('无需模型 · 确定性摘要')}</option>
+                <option value="">{t('不使用 AI · 系统摘要')}</option>
                 {models.map(m => (
                   <option key={m.id} value={m.id}>
                     {m.name}
@@ -208,7 +210,7 @@ export function ReportForm({
             </label>
             <p className={cx(ui.formHint, forms.formHint)}>
               {t('使用模型可能产生费用，按已授权范围发送数据。')}
-              <Link to="/settings/models">{t('管理模型')}</Link>
+              {admin ? <Link to="/settings/models">{t('管理模型')}</Link> : t('模型由管理员配置。')}
             </p>
             {models.find(m => m.id === model)?.consent_current === false && (
               <p className={cx(ui.reportWarning, 'report-warning')}>

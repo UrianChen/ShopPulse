@@ -2,6 +2,8 @@
 import type { Query } from '@tanstack/react-query';
 
 export const keys = {
+  me: ['auth', 'me'] as const,
+  users: ['users'] as const,
   workspace: ['workspace'] as const,
   datasets: ['datasets'] as const,
   dataset: (id: string) => ['datasets', id] as const,

@@ -22,7 +22,7 @@ test('offline exports, keyboard evidence, configuration revision and reviewed de
   const report = (await created.json()).data;
   await page.goto(`/reports/${report.id}`);
   await expect(page.locator('.report-status')).toContainText('已完成', { timeout: 45000 });
-  await page.getByRole('button', { name: '查看证据', exact: true }).first().click();
+  await page.getByRole('button', { name: '数字来源', exact: true }).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();

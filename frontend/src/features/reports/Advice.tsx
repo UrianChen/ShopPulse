@@ -5,6 +5,33 @@ import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
 import css from './reports.module.css';
 
+/** "数字来源" for one record, "数字来源 1 2 3" for several: one label, short numbered links. */
+export function EvidenceLinks({ ids, onEvidence }: { ids: string[]; onEvidence: OnEvidence }) {
+  useLanguage();
+  if (!ids.length) return null;
+  if (ids.length === 1)
+    return (
+      <button className={css.evidenceLink} onClick={() => onEvidence(ids[0])}>
+        {t('数字来源')}
+      </button>
+    );
+  return (
+    <span className={css.evidenceLinks}>
+      {t('数字来源')}
+      {ids.map((id, n) => (
+        <button
+          className={css.evidenceLink}
+          key={id}
+          aria-label={t('数字来源 {0}', n + 1)}
+          onClick={() => onEvidence(id)}
+        >
+          {n + 1}
+        </button>
+      ))}
+    </span>
+  );
+}
+
 /** Server-rendered sentences, each with links to the evidence its values came from. */
 export function Sentences({ values, onEvidence }: { values: Sentence[]; onEvidence: OnEvidence }) {
   useLanguage();
@@ -12,12 +39,7 @@ export function Sentences({ values, onEvidence }: { values: Sentence[]; onEviden
     <div className={css.reportSentences}>
       {values.map((s, i) => (
         <p key={i}>
-          {s.text}{' '}
-          {s.evidence_refs.map((id, n) => (
-            <button className={css.evidenceLink} key={id} onClick={() => onEvidence(id)}>
-              {s.evidence_refs.length > 1 ? t('证据 {0}', n + 1) : t('查看证据')}
-            </button>
-          ))}
+          {s.text} <EvidenceLinks ids={s.evidence_refs} onEvidence={onEvidence} />
         </p>
       ))}
     </div>
@@ -45,7 +67,7 @@ export function Advice({
               <b>{t('数据支持的假设')}</b>
               {h.text ?? h.id}{' '}
               <button className={css.evidenceLink} onClick={() => onEvidence(h.evidence_id)}>
-                {t('查看检验')}
+                {t('查看依据')}
               </button>
             </p>
           ))}
@@ -70,18 +92,17 @@ export function Advice({
               {t(metricNames[r.verification_metric] ?? r.verification_metric)} {t('· 建议复查：')}
               {r.suggested_review_window === 'next_month' ? t('下月') : t('下周')}
             </small>
-            {[
-              ...new Set(
-                r.evidence_refs ??
-                  findings
-                    .filter(f => r.rationale_finding_ids?.includes(f.id))
-                    .flatMap(f => f.evidence_refs),
-              ),
-            ].map((id, n, all) => (
-              <button className={css.evidenceLink} key={id} onClick={() => onEvidence(id)}>
-                {all.length > 1 ? t('证据 {0}', n + 1) : t('查看依据')}
-              </button>
-            ))}
+            <EvidenceLinks
+              ids={[
+                ...new Set(
+                  r.evidence_refs ??
+                    findings
+                      .filter(f => r.rationale_finding_ids?.includes(f.id))
+                      .flatMap(f => f.evidence_refs),
+                ),
+              ]}
+              onEvidence={onEvidence}
+            />
           </div>
         ))}
       </div>

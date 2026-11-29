@@ -1,0 +1,19 @@
+# Server deployment: adds an HTTPS proxy on ports 80/443 in front of the web service.
+# Use with: docker compose -f compose.yaml -f compose.public.yaml up -d
+services:
+  proxy:
+    image: caddy:2.10.2-alpine
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?set PUBLIC_HOST to the server's domain name}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web]
+    read_only: true
+    tmpfs: ["/tmp"]
+    restart: unless-stopped
+volumes:
+  caddy_data:
+  caddy_config:

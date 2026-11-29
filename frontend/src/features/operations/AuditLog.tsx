@@ -36,6 +36,7 @@ export function AuditLog() {
             <tr>
               <th>{t('时间')}</th>
               <th>{t('操作')}</th>
+              <th>{t('操作人')}</th>
               <th>{t('对象')}</th>
               <th>{t('元数据')}</th>
             </tr>
@@ -45,6 +46,7 @@ export function AuditLog() {
               <tr key={a.id}>
                 <td>{new Date(a.created_at).toLocaleString(locale())}</td>
                 <td>{a.action}</td>
+                <td>{a.actor ?? '—'}</td>
                 <td className={css.mono} title={a.target_id}>
                   {a.target_id?.slice(0, 8)}
                 </td>

@@ -1,7 +1,7 @@
-import { Activity } from 'lucide-react';
+import { CircleHelp } from 'lucide-react';
 import { t, useLanguage } from '../../lib/i18n';
 import { changeText } from './format';
-import { labels, metricText } from './metrics';
+import { definitions, labels, metricText } from './metrics';
 import { MetricValue } from './MetricValue';
 import type { Result } from './types';
 import { cx } from '../../lib/cx';
@@ -28,9 +28,9 @@ export function MetricCards({ result }: { result: Result }) {
           key={k}
           data-testid={`metric-${k}`}
         >
-          <div className={css.metricLabel}>
+          <div className={css.metricLabel} title={t(definitions[k])}>
             {t(labels[k])}
-            <Activity size={14} />
+            <CircleHelp size={14} role="img" aria-label={t(definitions[k])} />
           </div>
           <strong className={cx(css.metricValue, 'metric-value')}>
             <MetricValue metric={result.current.metrics[k]} result={result} />

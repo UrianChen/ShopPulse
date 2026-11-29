@@ -532,3 +532,25 @@
   color: var(--color-amber-46);
   background: var(--color-sand-95);
 }
+.evidence-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  align-items: baseline;
+  color: var(--color-green-40);
+  font-size: 14px;
+}
+.evidence-values {
+  margin: 0;
+  padding-left: var(--space-18);
+  display: grid;
+  gap: var(--space-6);
+}
+.evidence-statement {
+  display: flex;
+  gap: var(--space-8);
+  align-items: baseline;
+}
+.evidence-technical {
+  margin-top: var(--space-22);
+}

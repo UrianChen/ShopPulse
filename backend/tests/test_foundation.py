@@ -44,13 +44,6 @@ def test_direct_access_initializes_one_workspace(client, db):
     assert len({r.json()["data"]["id"] for r in responses}) == 1
     assert db.scalar(select(func.count()).select_from(Workspace)) == 1
     assert all("set-cookie" not in r.headers for r in responses)
-    assert not any("/auth/" in path for path in client.get("/openapi.json").json()["paths"])
-    tables = set(
-        db.execute(
-            text("SELECT tablename FROM pg_tables WHERE schemaname=current_schema()")
-        ).scalars()
-    )
-    assert not {"users", "sessions", "login_limits"} & tables
 
 
 def test_origin_and_validation_do_not_leak_input(client):

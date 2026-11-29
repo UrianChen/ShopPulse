@@ -7,6 +7,7 @@ def audit(db, actor, action, target, details=None):
         AuditEvent(
             workspace_id=actor.workspace_id,
             action=action,
+            actor=getattr(actor, "username", None),
             target_id=str(target),
             details=details or {},
         )

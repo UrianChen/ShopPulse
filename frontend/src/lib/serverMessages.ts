@@ -1,5 +1,19 @@
 // Translations of sanitized, application-owned validation messages.
 export const serverEnglish: Record<string, string> = {
+  '请先登录。': 'Please sign in.',
+  '用户名或密码错误。': 'Incorrect username or password.',
+  '登录失败次数过多，请 15 分钟后再试。': 'Too many failed sign-ins. Try again in 15 minutes.',
+  '只有管理员可以执行此操作。': 'Only administrators can do this.',
+  '当前密码不正确。': 'The current password is incorrect.',
+  '用户名已存在。': 'This username is already taken.',
+  '用户名需为 2–32 个字符，只能包含字母、数字、点、下划线和横线。':
+    'Usernames are 2–32 characters: letters, digits, dots, underscores and hyphens.',
+  '密码长度需为 8–128 个字符。': 'Passwords must be 8–128 characters.',
+  '密码不能以空格开头或结尾，也不能包含控制字符。':
+    'Passwords cannot start or end with a space or contain control characters.',
+  '不能停用自己或修改自己的角色。': 'You cannot disable yourself or change your own role.',
+  '至少需要保留一个启用的管理员。': 'At least one enabled administrator is required.',
+  '用户不存在。': 'User not found.',
   '认证失败，请检查 API Key 与服务权限。':
     'Authentication failed. Check the API key and service permissions.',
   '模型或接口不存在，请检查模型名称和 API 根地址。':

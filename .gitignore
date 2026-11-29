@@ -12,6 +12,10 @@ node_modules/
 dist/
 playwright-report/
 test-results/
+frontend/e2e/.auth/
+# Only the Linux visual baselines are versioned.
+frontend/visual/__screenshots__/win32/
+frontend/visual/__screenshots__/darwin/
 coverage/
 .coverage
 coverage.json

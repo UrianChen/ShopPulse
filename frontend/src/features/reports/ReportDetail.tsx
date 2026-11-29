@@ -12,7 +12,7 @@ import { EvidenceDrawer } from './EvidenceDrawer';
 import { Exports } from './Exports';
 import { ActionFollowups, MerchantNotes, ReportActions } from './Followups';
 import { HistoryPanel, Hypotheses, Rechecks } from './Hypotheses';
-import { DONE, limitedConsent, modes, states, toolNames } from './labels';
+import { DONE, errorText, limitedConsent, modes, states, toolNames } from './labels';
 import { Anomalies, Overview } from './Overview';
 import { Questions } from './Questions';
 import { RunLog } from './RunLog';
@@ -57,7 +57,7 @@ function Body({
       {!!c.merchant_notes?.length && <MerchantNotes items={c.merchant_notes} />}
       {r.status !== 'failed' && finished && <ReportActions reportId={r.id} />}
       <section className={cx(css.panel, ui.panel)}>
-        <h2>{t('证据附录')}</h2>
+        <h2>{t('数字来源一览')}</h2>
         <div className={css.evidenceList}>
           {c.evidence_index.map(ev => (
             <button key={ev.evidence_id} onClick={() => onEvidence(ev.evidence_id)}>
@@ -132,16 +132,15 @@ export function ReportDetail() {
           </div>
           {c?.model_error_code && c.model_error_code !== 'NO_MODEL' && (
             <div className={cx(ui.reportWarning, 'report-warning')}>
-              {t('模型分析未通过或暂不可用（')}
-              {c.model_error_code}
-              {t('），当前保留确定性摘要。可检查模型配置后创建新修订。')}
+              <span title={c.model_error_code}>{errorText(c.model_error_code)}</span>{' '}
+              {t('可检查模型配置后创建新修订。')}
             </div>
           )}
           {r.status === 'failed' && (
             <div role="alert" className={ui.errorNotice}>
-              {t('报告未完成：')}
-              {r.error_code}
-              {t('。可创建新修订重试。')}
+              {t('报告未完成。')}{' '}
+              <span title={r.error_code ?? undefined}>{errorText(r.error_code ?? '')}</span>{' '}
+              {t('可创建新修订重试。')}
             </div>
           )}
           {c && language === 'en' && (

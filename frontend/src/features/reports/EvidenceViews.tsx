@@ -1,13 +1,16 @@
-// Readable views of the evidence types introduced with hypothesis tests and computed values.
-// Every view is a summary; the drawer always keeps the raw record below it.
+// Plain-language views of evidence records: which dates were counted, which numbers were used and
+// how a test was judged. Identifiers, hashes, field paths and the raw record stay in the drawer's
+// "技术详情" section, so nothing is hidden, only moved out of the way.
 import type { ReactNode } from 'react';
+import { lastDay } from '../../lib/dates';
 import { t, useLanguage } from '../../lib/i18n';
 import type { Result } from '../dashboard/Dashboard';
 import { decimal, formatMetric } from '../dashboard/format';
 import type { Metric } from '../dashboard/format';
+import { labels as metricLabels } from '../dashboard/metrics';
 import { HistoryTable, StateBadge } from './Hypotheses';
 import type { EvidenceRecord } from './EvidenceDrawer';
-import { hypothesisReasons, hypothesisStates, toolNames } from './labels';
+import { hypothesisReasons, hypothesisStates, metricNames, toolNames } from './labels';
 import type { HistoryWindow, OnEvidence } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
@@ -25,18 +28,17 @@ type Operand = {
   rank?: number;
 };
 
-const OPS: Record<string, string> = {
-  diff: '差值',
-  ratio: '比率',
-  multiple: '倍数',
-  share: '份额',
-  gt: '大于',
-  lt: '小于',
-  abs_ge: '绝对值不低于',
-  abs_gt: '绝对值大于',
-  share_ge: '份额不低于',
-  rank_le: '排名不晚于',
-  same_sign: '同向变化',
+const PERIODS: Record<string, string> = { current: '本期', previous: '上期', total: '全店' };
+const MEASURES: Record<string, string> = {
+  change_rate: '变化率',
+  delta: '变化额',
+  delta_pp: '变化（百分点）',
+};
+const CALCULATIONS: Record<string, string> = {
+  diff: '两个数相减（前者减后者）',
+  ratio: '两个数相除（前者除以后者）',
+  multiple: '前者是后者的几倍',
+  share: '前者占后者的比例',
 };
 
 export function valueText(v: Value | null | undefined, result: Result | undefined) {
@@ -53,12 +55,57 @@ export function valueText(v: Value | null | undefined, result: Result | undefine
   return sign + text + estimated;
 }
 
-function SourceButton({ source, onEvidence }: { source?: Source; onEvidence: OnEvidence }) {
+/** "本期 净销售额", "TL-7649 支付订单累计退款": the parts of a field path a reader recognises. */
+export function pathName(path?: string, prefix?: string) {
+  const words = prefix ? [prefix] : [];
+  for (const part of (path ?? '').split('.')) {
+    const metric = metricLabels[part] ?? metricNames[part];
+    if (PERIODS[part]) words.push(t(PERIODS[part]));
+    else if (metric) words.push(t(metric));
+    else if (MEASURES[part]) words.push(t(MEASURES[part]));
+  }
+  return words.join(' ') || t('数值');
+}
+
+function operandName(o: Operand) {
+  return `${t(toolNames[o.tool] ?? o.tool)}：${pathName(o.path, o.select?.value)}`;
+}
+
+function percent(value: string | null) {
+  // 0.5 reads as 50%, 0.125 as 12.5%.
+  return value === null ? '' : `${Number((Number(value) * 100).toFixed(2))}%`;
+}
+
+/** The rule a test applies, as a sentence naming the numbers it compares. */
+function criterion(op: string, names: string[], threshold: string | null, k: number | null) {
+  const a = names[0] ?? t('该数值');
+  const b = names[1] ?? t('全部');
+  switch (op) {
+    case 'gt':
+      return t('{0} 大于 {1} 时成立', a, b);
+    case 'lt':
+      return t('{0} 小于 {1} 时成立', a, b);
+    case 'abs_ge':
+      return t('{0} 的变化幅度不低于 {1} 时成立', a, threshold);
+    case 'abs_gt':
+      return t('{0} 的变化幅度大于 {1} 时成立', a, threshold);
+    case 'share_ge':
+      return t('{0} 占 {1} 的比例不低于 {2} 时成立', a, b, percent(threshold));
+    case 'rank_le':
+      return t('{0} 排在前 {1} 名时成立', a, k);
+    case 'same_sign':
+      return t('{0} 与 {1} 变化方向相同时成立', a, b);
+    default:
+      return op;
+  }
+}
+
+function SourceButton({ id, onEvidence }: { id?: string; onEvidence: OnEvidence }) {
   useLanguage();
-  if (!source?.evidence_id) return null;
+  if (!id) return null;
   return (
-    <button className={css.evidenceLink} onClick={() => onEvidence(source.evidence_id!)}>
-      {t('来源证据')} {source.path}
+    <button className={css.evidenceLink} onClick={() => onEvidence(id)}>
+      {t('查看来源')}
     </button>
   );
 }
@@ -68,17 +115,20 @@ function Derived({ record, result, onEvidence }: ViewProps) {
   const args = (record.args ?? {}) as { a?: Source; b?: Source };
   return (
     <dl>
-      <dt>{t('运算')}</dt>
-      <dd>{t(OPS[payload.op] ?? payload.op)}</dd>
-      <dt>a</dt>
+      <dt>{t('计算方式')}</dt>
+      <dd>{t(CALCULATIONS[payload.op] ?? payload.op)}</dd>
+      <dt>{t('用到的数字')}</dt>
       <dd>
-        {valueText(payload.a, result)} <SourceButton source={args.a} onEvidence={onEvidence} />
+        <ul className={css.evidenceValues}>
+          {(['a', 'b'] as const).map(side => (
+            <li key={side}>
+              {pathName(args[side]?.path)}：<strong>{valueText(payload[side], result)}</strong>{' '}
+              <SourceButton id={args[side]?.evidence_id} onEvidence={onEvidence} />
+            </li>
+          ))}
+        </ul>
       </dd>
-      <dt>b</dt>
-      <dd>
-        {valueText(payload.b, result)} <SourceButton source={args.b} onEvidence={onEvidence} />
-      </dd>
-      <dt>{t('结果')}</dt>
+      <dt>{t('计算结果')}</dt>
       <dd>
         <strong>{valueText(payload.result, result)}</strong>
       </dd>
@@ -98,43 +148,46 @@ function Verdict({ record, result, onEvidence }: ViewProps) {
     derived: Value | null;
     test_evidence_id: string;
   };
+  const names = p.operands.map(operandName);
   return (
     <>
-      <p>
+      <p className={css.evidenceStatement}>
         <StateBadge state={p.state} /> {p.statement}
       </p>
       <dl>
-        <dt>{t('检验条件')}</dt>
-        <dd>
-          {t(OPS[p.op] ?? p.op)}
-          {p.threshold !== null && ` ${p.threshold}`}
-          {p.k !== null && ` ${p.k}`}
-        </dd>
-        {p.operands.map((o, i) => (
-          <div key={i}>
-            <dt>{i === 0 ? 'a' : 'b'}</dt>
+        <dt>{t('判断方法')}</dt>
+        <dd>{criterion(p.op, names, p.threshold, p.k)}</dd>
+        {!!p.operands.length && (
+          <>
+            <dt>{t('用到的数字')}</dt>
             <dd>
-              {t(toolNames[o.tool] ?? o.tool)}
-              {o.select && ` · ${o.select.value}`}
-              {o.path && ` · ${o.path}`}
-              {' = '}
-              {o.rank !== undefined ? `#${o.rank}` : valueText(o.value, result)}{' '}
-              <SourceButton source={{ evidence_id: o.evidence_id }} onEvidence={onEvidence} />
+              <ul className={css.evidenceValues}>
+                {p.operands.map((o, i) => (
+                  <li key={i}>
+                    {names[i]}：
+                    <strong>
+                      {o.rank !== undefined ? t('第 {0} 名', o.rank) : valueText(o.value, result)}
+                    </strong>{' '}
+                    <SourceButton id={o.evidence_id} onEvidence={onEvidence} />
+                  </li>
+                ))}
+              </ul>
             </dd>
-          </div>
-        ))}
+          </>
+        )}
         {p.derived && (
           <>
-            <dt>{t('份额')}</dt>
-            <dd>{valueText(p.derived, result)}</dd>
+            <dt>{t('计算结果')}</dt>
+            <dd>
+              <strong>{valueText(p.derived, result)}</strong>
+            </dd>
           </>
         )}
-        {p.reason && (
-          <>
-            <dt>{t('说明')}</dt>
-            <dd>{t(hypothesisReasons[p.reason] ?? p.reason)}</dd>
-          </>
-        )}
+        <dt>{t('结论')}</dt>
+        <dd>
+          {t(hypothesisStates[p.state] ?? p.state)}
+          {p.reason && `（${t(hypothesisReasons[p.reason] ?? p.reason)}）`}
+        </dd>
       </dl>
       <button className={css.evidenceLink} onClick={() => onEvidence(p.test_evidence_id)}>
         {t('查看检验数据')}
@@ -171,6 +224,49 @@ function History({ record, result }: ViewProps) {
   return <HistoryTable windows={record.payload.windows as HistoryWindow[]} result={result} />;
 }
 
+type Leaf = { label: string; value: Value };
+const MAX_LEAVES = 24;
+
+function isValue(node: unknown): node is Value {
+  return !!node && typeof node === 'object' && 'value' in node && 'unit' in node;
+}
+
+/** Every number in a record that carries a unit, named after the parts of its path. */
+function collect(node: unknown, path: string[], prefix: string[], out: Leaf[]) {
+  if (isValue(node)) {
+    out.push({ label: pathName(path.join('.'), prefix.join(' ')), value: node });
+  } else if (Array.isArray(node)) {
+    node.forEach((item, i) => {
+      const name = item && typeof item === 'object' ? (item.sku ?? item.start ?? item.date) : null;
+      collect(item, path, [...prefix, typeof name === 'string' ? name : String(i + 1)], out);
+    });
+  } else if (node && typeof node === 'object') {
+    for (const [key, value] of Object.entries(node)) collect(value, [...path, key], prefix, out);
+  }
+}
+
+function Numbers({ record, result }: ViewProps) {
+  const leaves: Leaf[] = [];
+  collect(record.payload, [], [], leaves);
+  if (!leaves.length) return null;
+  return (
+    <>
+      <ul className={css.evidenceValues}>
+        {leaves.slice(0, MAX_LEAVES).map((leaf, i) => (
+          <li key={i}>
+            {leaf.label}：<strong>{valueText(leaf.value, result)}</strong>
+          </li>
+        ))}
+      </ul>
+      {leaves.length > MAX_LEAVES && (
+        <p className={cx(ui.formHint, forms.formHint)}>
+          {t('另有 {0} 个数字，见技术详情。', leaves.length - MAX_LEAVES)}
+        </p>
+      )}
+    </>
+  );
+}
+
 type ViewProps = { record: EvidenceRecord; result: Result | undefined; onEvidence: OnEvidence };
 const VIEWS: Record<string, (props: ViewProps) => ReactNode> = {
   derive: Derived,
@@ -181,15 +277,20 @@ const VIEWS: Record<string, (props: ViewProps) => ReactNode> = {
 
 export function EvidenceView(props: ViewProps) {
   useLanguage();
-  const View = VIEWS[props.record.tool];
+  const View = VIEWS[props.record.tool] ?? Numbers;
+  const scope = props.record.scope;
   return (
     <>
       <p className={cx(ui.formHint, forms.formHint)}>
         {t(toolNames[props.record.tool] ?? props.record.tool)}
-        {props.record.result_hash && ` · SHA-256 ${props.record.result_hash.slice(0, 12)}`}
+        {scope?.start &&
+          scope.end_exclusive &&
+          ` · ${t('统计期间 {0} 至 {1}', scope.start, lastDay(scope.end_exclusive))}`}
+        {scope?.compare_start &&
+          scope.compare_end_exclusive &&
+          ` · ${t('对比 {0} 至 {1}', scope.compare_start, lastDay(scope.compare_end_exclusive))}`}
       </p>
-      {View && <View {...props} />}
+      <View {...props} />
     </>
   );
 }
-EvidenceView.handles = (tool: string) => tool in VIEWS;

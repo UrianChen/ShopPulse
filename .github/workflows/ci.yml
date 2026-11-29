@@ -65,6 +65,9 @@ jobs:
           path: frontend/test-results
   compose-e2e:
     runs-on: ubuntu-latest
+    env:
+      E2E_USERNAME: e2e-admin
+      E2E_PASSWORD: e2e-password-for-ci-only
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -79,7 +82,15 @@ jobs:
             sleep 2
           done
           exit 1
+      - name: Create the test administrator
+        # A throwaway account of this CI instance only.
+        run: >-
+          printf '%s\n' "$E2E_PASSWORD" | docker compose -f compose.yaml -f compose.mock.yaml
+          exec -T api python -m app.cli create-user --username "$E2E_USERNAME" --role admin
       - run: python scripts/smoke_test.py
+        env:
+          SHOPPULSE_USERNAME: ${{ env.E2E_USERNAME }}
+          SHOPPULSE_PASSWORD: ${{ env.E2E_PASSWORD }}
       - run: npm ci && npx playwright install --with-deps chromium
         working-directory: frontend
       - run: npm run test:e2e

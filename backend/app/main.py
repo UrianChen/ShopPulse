@@ -10,6 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 from app import __version__
+from app.api.auth import router as auth_router
 from app.api.automation import router as automation_router
 from app.api.exports import router as exports_router
 from app.api.imports import router as import_router
@@ -33,6 +34,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="ShopPulse API", version=__version__, lifespan=lifespan)
 app.include_router(router)
+app.include_router(auth_router)
 app.include_router(import_router)
 app.include_router(metrics_router)
 app.include_router(model_router)

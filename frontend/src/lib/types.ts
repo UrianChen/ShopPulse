@@ -21,6 +21,8 @@ export type ScheduleInput = Body<'ScheduleInput'>;
 export type QuestionInput = Body<'QuestionInput'>;
 
 export type Workspace = Schema<'Workspace'>;
+export type CurrentUser = Schema<'CurrentUser'>;
+export type UserAccount = Schema<'UserAccount'>;
 
 /** The frozen import configuration of a published version, as far as several pages read it. */
 export type VersionSnapshot = {

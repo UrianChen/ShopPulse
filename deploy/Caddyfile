@@ -1,0 +1,5 @@
+# HTTPS entry for a server deployment; certificates are issued and renewed automatically.
+{$PUBLIC_HOST} {
+	encode gzip
+	reverse_proxy web:8080
+}

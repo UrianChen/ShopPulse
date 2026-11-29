@@ -10,6 +10,7 @@ import { EvidenceView } from './EvidenceViews';
 import type { OnEvidence } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
+import forms from '../../components/forms.module.css';
 import css from './reports.module.css';
 
 export type EvidenceRecord = {
@@ -18,9 +19,15 @@ export type EvidenceRecord = {
   args?: Record<string, unknown>;
   payload: Record<string, unknown>;
   result_hash?: string;
+  scope?: {
+    start?: string;
+    end_exclusive?: string;
+    compare_start?: string | null;
+    compare_end_exclusive?: string | null;
+  };
 };
 
-/** Modal drawer for one evidence record; opening another record replaces the content. */
+/** Modal drawer for where one number came from; opening another record replaces the content. */
 export function EvidenceDrawer({
   reportId,
   evidenceId,
@@ -52,20 +59,21 @@ export function EvidenceDrawer({
     element.addEventListener('click', backdrop);
     return () => element.removeEventListener('click', backdrop);
   }, [onClose]);
+  const record = evidence.data;
   return (
     <dialog
       ref={dialog}
       className={css.evidenceOverlay}
-      aria-label={t('计算证据')}
+      aria-label={t('数字来源')}
       onCancel={onClose}
     >
       <section className={css.evidenceDrawer}>
         <div className={cx(css.panelTitle, ui.panelTitle)}>
           <div>
-            <h2>{t('计算证据')}</h2>
-            <p>{evidenceId}</p>
+            <h2>{t('数字来源')}</h2>
+            <p>{t('报告里的数字都由系统按下面的数据算出，可逐项核对。')}</p>
           </div>
-          <button className={css.iconButton} aria-label={t('关闭证据')} onClick={onClose}>
+          <button className={css.iconButton} aria-label={t('关闭')} onClick={onClose}>
             <X size={20} />
           </button>
         </div>
@@ -73,12 +81,16 @@ export function EvidenceDrawer({
         {evidence.isPending ? (
           <p>{t('读取中…')}</p>
         ) : (
-          evidence.data && (
+          record && (
             <>
-              <EvidenceView record={evidence.data} result={result} onEvidence={onEvidence} />
-              <details open={!EvidenceView.handles(evidence.data.tool)}>
-                <summary>{t('原始证据数据')}</summary>
-                <pre>{JSON.stringify(evidence.data, null, 2)}</pre>
+              <EvidenceView record={record} result={result} onEvidence={onEvidence} />
+              <details className={css.evidenceTechnical}>
+                <summary>{t('技术详情')}</summary>
+                <p className={cx(ui.formHint, forms.formHint)}>
+                  {t('编号')} {record.evidence_id} · {record.tool}
+                  {record.result_hash && ` · SHA-256 ${record.result_hash.slice(0, 12)}`}
+                </p>
+                <pre>{JSON.stringify(record, null, 2)}</pre>
               </details>
             </>
           )

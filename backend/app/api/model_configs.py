@@ -9,7 +9,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.api import responses as out
-from app.api.dependencies import WorkspaceContext, current_workspace, envelope, mutation_workspace
+from app.api.dependencies import WorkspaceContext, admin_mutation, current_workspace, envelope
 from app.api.imports import scoped
 from app.core.errors import AppError
 from app.db.models import Job, ModelConfig, Report, ReportMessage, ReportSchedule, now
@@ -20,6 +20,8 @@ from app.providers.adapter import MESSAGES
 from app.providers.credentials import encrypt, lock_configs
 from app.providers.egress import ProviderError, normalize_url
 
+# Configurations are shared by the shop: every user can pick one for a report, while only
+# administrators create, edit, test or delete them. Keys are never returned to anyone.
 router = APIRouter(prefix="/api/v1/model-configs", default_response_class=JSONResponse)
 
 
@@ -197,7 +199,7 @@ def listing(
 def create(
     payload: ModelInput,
     request: Request,
-    actor: WorkspaceContext = Depends(mutation_workspace),
+    actor: WorkspaceContext = Depends(admin_mutation),
     db: Session = Depends(db_session),
 ):
     lock_configs(db)
@@ -220,7 +222,7 @@ def patch(
     config_id: uuid.UUID,
     payload: ModelPatch,
     request: Request,
-    actor: WorkspaceContext = Depends(mutation_workspace),
+    actor: WorkspaceContext = Depends(admin_mutation),
     db: Session = Depends(db_session),
 ):
     lock_configs(db)
@@ -272,7 +274,7 @@ def detail(
 @router.delete("/{config_id}", status_code=204)
 def remove(
     config_id: uuid.UUID,
-    actor: WorkspaceContext = Depends(mutation_workspace),
+    actor: WorkspaceContext = Depends(admin_mutation),
     db: Session = Depends(db_session),
 ):
     lock_configs(db)
@@ -295,7 +297,7 @@ def remove(
 def confirm_consent(
     config_id: uuid.UUID,
     request: Request,
-    actor: WorkspaceContext = Depends(mutation_workspace),
+    actor: WorkspaceContext = Depends(admin_mutation),
     db: Session = Depends(db_session),
 ):
     """Re-confirm the current data scope without changing the endpoint, key or test results.
@@ -323,7 +325,7 @@ def confirm_consent(
 def test(
     config_id: uuid.UUID,
     request: Request,
-    actor: WorkspaceContext = Depends(mutation_workspace),
+    actor: WorkspaceContext = Depends(admin_mutation),
     db: Session = Depends(db_session),
 ):
     lock_configs(db)

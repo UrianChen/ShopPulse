@@ -7,7 +7,13 @@ const LANGUAGE_KEY = 'shoppulse.language';
 const NOW = new Date('2026-11-03T08:00:00Z');
 
 /** `open` brings up an overlay; those screens are captured at viewport size. */
-type Screen = { name: string; path: string; open?: (page: Page) => Promise<void> };
+type Screen = {
+  name: string;
+  path: string;
+  open?: (page: Page) => Promise<void>;
+  /** Without a session the app shows the sign-in page. */
+  signedOut?: boolean;
+};
 
 const screens: Screen[] = [
   { name: 'home', path: '/' },
@@ -22,7 +28,7 @@ const screens: Screen[] = [
     path: `/reports/${ids.report}`,
     open: async page => {
       await page
-        .getByRole('button', { name: /^(查看检验|View test)$/ })
+        .getByRole('button', { name: /^(查看依据|See basis)$/ })
         .first()
         .click();
       await expect(page.getByRole('dialog')).toBeVisible();
@@ -31,6 +37,9 @@ const screens: Screen[] = [
   { name: 'automation', path: '/automation' },
   { name: 'models', path: '/settings/models' },
   { name: 'operations', path: '/operations' },
+  { name: 'users', path: '/settings/users' },
+  { name: 'account', path: '/account' },
+  { name: 'login', path: '/', signedOut: true },
   { name: 'not-found', path: '/missing-page' },
 ];
 
@@ -54,6 +63,12 @@ for (const language of ['zh', 'en'] as const) {
     for (const screen of screens) {
       test(screen.name, async ({ page }) => {
         const missing = await serveApi(page);
+        if (screen.signedOut) {
+          const error = { code: 'AUTH_REQUIRED', message: '请先登录。', retryable: false };
+          await page.route('**/api/v1/auth/me', route =>
+            route.fulfill({ status: 401, json: { error, meta: { request_id: 'visual' } } }),
+          );
+        }
         await page.goto(screen.path);
         await settle(page);
         if (screen.open) {

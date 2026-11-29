@@ -100,7 +100,8 @@ test('publish cost, CSV and XLSX orders, then resolve a blocking source row', as
   expect(await page.evaluate(() => 'shoppulseInjected' in window)).toBe(false);
   await page.locator('.source-preview summary').click();
   await configureOrder(page, costId);
-  await expect(page.getByText('REFUND_EXCEEDS_PAID', { exact: true })).toBeVisible({
+  // The table shows the advice; the rule code stays on the cell as its title.
+  await expect(page.getByTitle('REFUND_EXCEEDS_PAID').first()).toBeVisible({
     timeout: 30000,
   });
   await expect(page.getByRole('button', { name: '发布数据版本', exact: true })).toBeDisabled();

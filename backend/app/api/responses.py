@@ -45,6 +45,20 @@ class Workspace(BaseModel):
     currency: str
 
 
+class CurrentUser(BaseModel):
+    id: str
+    username: str
+    role: Literal["admin", "user"]
+
+
+class UserAccount(BaseModel):
+    id: str
+    username: str
+    role: Literal["admin", "user"]
+    active: bool
+    created_at: Timestamp
+
+
 class Job(BaseModel):
     id: str
     type: str
@@ -346,6 +360,7 @@ class ServiceStatus(BaseModel):
 class AuditEntry(BaseModel):
     id: uuid.UUID
     action: str
+    actor: str | None
     target_id: str
     details: Json
     created_at: Timestamp

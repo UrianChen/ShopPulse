@@ -32,7 +32,12 @@ export function ModelSettings() {
       <section className={cx(ui.pageHeading, 'page-heading')}>
         <div>
           <h1>{t('模型设置')}</h1>
-          <p>{t('连接 OpenAI 兼容、OpenAI Responses 或 Anthropic Messages 模型服务。')}</p>
+          <p>
+            {t('连接 OpenAI 兼容、OpenAI Responses 或 Anthropic Messages 模型服务。')}
+            {t(
+              '配置供全店共用：所有用户生成周报时都可以选择，Key 只保存在服务器上，不会显示给任何人。',
+            )}
+          </p>
         </div>
         <button className={ui.primary} disabled={!!editing} onClick={() => setEditing('new')}>
           <Plus size={16} />

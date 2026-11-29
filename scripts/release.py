@@ -19,6 +19,7 @@ TOP_FILES = {
     "compose.yaml",
     "compose.dev.yaml",
     "compose.mock.yaml",
+    "compose.public.yaml",
 }
 TREES = {"backend", "frontend", "deploy", "docs", "licenses", "samples", "scripts", ".github"}
 EXCLUDED = {

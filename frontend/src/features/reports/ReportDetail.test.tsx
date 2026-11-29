@@ -32,16 +32,18 @@ describe('report detail', () => {
 
   it('explains a failed report', async () => {
     open(report({ status: 'failed', error_code: 'METRICS_FAILED', content: null }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('报告未完成：METRICS_FAILED');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('报告未完成。 指标计算没有完成。');
+    expect(within(alert).getByTitle('METRICS_FAILED')).toBeInTheDocument();
   });
 
   it('keeps the deterministic summary when the model failed', async () => {
     const value = report({ status: 'ready_with_warnings' });
     value.content = { ...value.content!, model_error_code: 'EVIDENCE_VALIDATION_FAILED' };
     open(value);
-    expect(await screen.findByText(/EVIDENCE_VALIDATION_FAILED/)).toHaveTextContent(
-      '当前保留确定性摘要',
-    );
+    // The reader gets a sentence; the code stays available as the element's title.
+    const note = await screen.findByText('AI 的回答没通过数字核对，下面是系统直接算出的数字。');
+    expect(note).toHaveAttribute('title', 'EVIDENCE_VALIDATION_FAILED');
   });
 
   it('opens the evidence behind a sentence and follows its sources', async () => {
@@ -49,7 +51,13 @@ describe('report detail', () => {
       '/reports/r1/evidence/ev-metrics': {
         evidence_id: 'ev-metrics',
         tool: 'calculate_metrics',
-        payload: { current: {} },
+        payload: {
+          current: {
+            metrics: {
+              net_sales: { value: '55000', unit: 'minor_currency', quality: 'confirmed' },
+            },
+          },
+        },
         result_hash: 'abc',
       },
       '/reports/r1/evidence/ev-verdict': {
@@ -70,14 +78,15 @@ describe('report detail', () => {
       },
     });
     const overview = (await screen.findByText('经营概览')).closest('section')!;
-    fireEvent.click(within(overview).getByRole('button', { name: '查看证据' }));
-    const drawer = await screen.findByRole('dialog', { name: '计算证据' });
+    fireEvent.click(within(overview).getAllByRole('button', { name: '数字来源' })[0]);
+    const drawer = await screen.findByRole('dialog', { name: '数字来源' });
     expect(await within(drawer).findByText(/经营指标计算/)).toBeInTheDocument();
-    // Raw data stays available; it is expanded for evidence without a readable view.
-    expect(within(drawer).getByText('原始证据数据').closest('details')).toHaveAttribute('open');
-    fireEvent.click(screen.getAllByRole('button', { name: '查看检验' })[0]);
-    expect(await within(drawer).findByText('份额不低于 0.5')).toBeInTheDocument();
-    fireEvent.click(within(drawer).getByRole('button', { name: '关闭证据' }));
+    // Numbers are listed by name; the raw record stays available but folded away.
+    expect(within(drawer).getByText(/本期 净销售额/)).toBeInTheDocument();
+    expect(within(drawer).getByText('技术详情').closest('details')).not.toHaveAttribute('open');
+    fireEvent.click(screen.getAllByRole('button', { name: '查看依据' })[0]);
+    expect(await within(drawer).findByText(/比例不低于 50% 时成立/)).toBeInTheDocument();
+    fireEvent.click(within(drawer).getByRole('button', { name: '关闭' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 

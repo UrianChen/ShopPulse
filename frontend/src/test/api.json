@@ -38,6 +38,11 @@
   ],
   "total": 2
  },
+ "/auth/me": {
+  "id": "00000000-0000-4000-8000-0000000000a1",
+  "role": "admin",
+  "username": "admin"
+ },
  "/cost-versions": [
   {
    "created_at": "2026-11-03T06:22:28.562880+00:00",
@@ -5510,6 +5515,7 @@
  "/operations/audit": [
   {
    "action": "note.created",
+   "actor": "admin",
    "created_at": "2026-11-03T06:22:52.096476+00:00",
    "details": {},
    "id": "00000000-0000-4000-8000-000000000031",
@@ -5517,6 +5523,7 @@
   },
   {
    "action": "schedule.created",
+   "actor": "admin",
    "created_at": "2026-11-03T06:22:52.078149+00:00",
    "details": {
     "webhook_set": false
@@ -5526,6 +5533,7 @@
   },
   {
    "action": "export.created",
+   "actor": "admin",
    "created_at": "2026-11-03T06:22:49.860846+00:00",
    "details": {
     "format": "html"
@@ -5535,6 +5543,7 @@
   },
   {
    "action": "model.created",
+   "actor": "admin",
    "created_at": "2026-11-03T06:22:35.114543+00:00",
    "details": {
     "credential_set": false,
@@ -18576,5 +18585,28 @@
   "id": "00000000-0000-4000-8000-000000000029",
   "name": "我的店铺",
   "timezone": "Asia/Shanghai"
- }
+ },
+ "/users": [
+  {
+   "active": true,
+   "created_at": "2026-11-03T06:20:00.000000+00:00",
+   "id": "00000000-0000-4000-8000-0000000000a1",
+   "role": "admin",
+   "username": "admin"
+  },
+  {
+   "active": true,
+   "created_at": "2026-11-03T06:21:00.000000+00:00",
+   "id": "00000000-0000-4000-8000-0000000000a2",
+   "role": "user",
+   "username": "operator"
+  },
+  {
+   "active": false,
+   "created_at": "2026-11-03T06:21:30.000000+00:00",
+   "id": "00000000-0000-4000-8000-0000000000a3",
+   "role": "user",
+   "username": "intern"
+  }
+ ]
 }

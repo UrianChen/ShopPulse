@@ -12,7 +12,7 @@ describe('API transport', () => {
     expect(await api('/reports', { method: 'POST', body: '{}' })).toEqual({ ok: true });
     const options = fetch.mock.calls[0][1];
     expect(options.headers.get('Content-Type')).toBe('application/json');
-    expect(options.credentials).toBe('omit');
+    expect(options.credentials).toBe('same-origin');
   });
   it('exposes a safe error with a traceable request ID', async () => {
     vi.stubGlobal(
