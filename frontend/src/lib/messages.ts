@@ -1,5 +1,10 @@
 // Interface copy only. Business data and frozen reports retain their original language.
 export const english: Record<string, string> = {
+  '把 Excel / CSV 订单表变成经营看板和可核验的 AI 周报。':
+    'Turn Excel / CSV order sheets into a business dashboard and verifiable AI weekly reports.',
+  数字可查证: 'Verifiable numbers',
+  '报告里的每个数字都由代码计算，并能查到来源。':
+    'Every number in a report is computed by code and can be traced to its source.',
   'Worker 详情': 'Worker details',
   详情: 'Details',
   测试详情: 'Test details',

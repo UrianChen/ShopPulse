@@ -4,7 +4,7 @@
 
 **把 Excel / CSV 订单表变成经营看板和可核验的 AI 周报。** 数字由代码计算，模型负责解释：报告里的每个金额、比例、商品和日期都绑定到一条计算证据，模型提出的每个原因都由服务端跑检验裁决。模型写不出任何未经计算的数字，也不能把没通过检验的原因写进结论。
 
-> **在线体验：[https://shop-pulse.duckdns.org](https://shop-pulse.duckdns.org)**（请用电脑浏览器打开）
+> **在线体验：[https://shoppulse.urianchen.dev](https://shoppulse.urianchen.dev)**
 
 当前版本 `4.0.0` · 桌面 Web · 单店铺自托管 · 中英文界面与报告 · MIT
 

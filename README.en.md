@@ -4,7 +4,7 @@
 
 **Turn Excel / CSV order sheets into a business dashboard and verifiable AI weekly reports.** Code computes the numbers and the model explains them: every amount, ratio, product and date in a report is bound to a computed evidence record, and every cause the model proposes is judged by a test the server runs. The model cannot write a number that was not computed, and it cannot put a cause that failed its test into a conclusion.
 
-> **Try it online: [https://shop-pulse.duckdns.org](https://shop-pulse.duckdns.org)** (open it in a desktop browser)
+> **Try it online: [https://shoppulse.urianchen.dev](https://shoppulse.urianchen.dev)**
 
 Current version `4.0.0` · Desktop web · Self-hosted, single store · Chinese and English UI and reports · MIT
 

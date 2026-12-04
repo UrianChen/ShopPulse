@@ -1,8 +1,68 @@
 .login-page {
   min-height: 100vh;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(480px, 40%);
   background: var(--color-page);
+}
+.login-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-24);
+  padding: 64px clamp(var(--space-40), 7vw, 120px);
+  background: var(--color-sage-94-2);
+  border-right: 1px solid var(--color-sage-90-2);
+}
+.intro-brand {
+  padding: 0;
+}
+.login-intro h2 {
+  font-size: 44px;
+  font-weight: 550;
+  line-height: 1.25;
+  letter-spacing: -1.6px;
+}
+.intro-lead {
+  max-width: 520px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--color-green-45-2);
+}
+.intro-points {
+  display: grid;
+  gap: var(--space-18);
+  max-width: 520px;
+  margin-top: var(--space-12);
+  padding: 0;
+  list-style: none;
+}
+.intro-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-14);
+  color: var(--color-green-45-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.intro-points strong {
+  display: block;
+  color: var(--color-green-32);
+  font-size: 15px;
+  font-weight: 600;
+}
+.intro-icon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-10);
+  background: var(--color-surface);
+  color: var(--color-accent);
+}
+.login-side {
+  display: grid;
+  grid-template-rows: auto 1fr;
 }
 .login-top {
   display: flex;
@@ -10,10 +70,10 @@
   padding: var(--space-22) var(--space-36);
 }
 .login-card {
-  align-self: start;
+  align-self: center;
   justify-self: center;
   width: min(400px, calc(100vw - 32px));
-  margin-top: 8vh;
+  margin-bottom: 8vh;
   display: grid;
   gap: var(--space-18);
   padding: var(--space-32);
@@ -21,6 +81,20 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-10);
   box-shadow: var(--shadow-card);
+}
+.card-brand {
+  display: none;
+}
+@media (max-width: 960px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+  .login-intro {
+    display: none;
+  }
+  .card-brand {
+    display: flex;
+  }
 }
 .login-card h1 {
   font-size: 24px;

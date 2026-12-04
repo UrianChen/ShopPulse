@@ -542,7 +542,7 @@
   {
     "ecosystem": "npm",
     "name": "react-router",
-    "version": "7.18.4",
+    "version": "7.18.7",
     "license": "MIT",
     "notices": [
       "licenses/npm/react-router/LICENSE.md.txt"
@@ -551,7 +551,7 @@
   {
     "ecosystem": "npm",
     "name": "react-router-dom",
-    "version": "7.18.4",
+    "version": "7.18.7",
     "license": "MIT",
     "notices": [
       "licenses/npm/react-router-dom/LICENSE.md.txt"
@@ -569,7 +569,7 @@
   {
     "ecosystem": "npm",
     "name": "set-cookie-parser",
-    "version": "2.7.2",
+    "version": "2.7.3",
     "license": "MIT",
     "notices": [
       "licenses/npm/set-cookie-parser/LICENSE.txt"
