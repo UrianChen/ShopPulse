@@ -9,7 +9,6 @@ import { ConfigForm } from './ConfigForm';
 import { ModelCard } from './ModelCard';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './models.module.css';
 import '../../styles/tables.css';
 
@@ -56,7 +55,7 @@ export function ModelSettings() {
       {configs.error && (
         <div role="alert" className={ui.errorNotice}>
           {message(configs.error.message)}
-          <button className={cx(ui.textButton, forms.textButton)} onClick={refresh}>
+          <button className={ui.textButton} onClick={refresh}>
             {t('重新加载')}
           </button>
         </div>
@@ -72,9 +71,7 @@ export function ModelSettings() {
           onCancel={() => setEditing(null)}
         />
       )}
-      {configs.isPending && (
-        <p className={cx(ui.emptyCopy, forms.emptyCopy)}>{t('正在读取配置…')}</p>
-      )}
+      {configs.isPending && <p className={ui.emptyCopy}>{t('正在读取配置…')}</p>}
       {!editing && configs.data?.length === 0 && (
         <section className={cx(ui.panel, css.modelEmpty)}>
           <Sparkles size={34} />

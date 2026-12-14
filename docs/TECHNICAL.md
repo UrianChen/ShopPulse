@@ -411,7 +411,7 @@ API Key 使用 AES-256-GCM、HKDF-SHA256 和 secret 主密钥保护，关联数�
 
 前端页面：登录、工作台、数据中心、经营看板、智能周报、自动化、我的账号，管理员另有模型设置、运行管理和用户管理，按路由懒加载，每个页面一个目录，单个源文件不超过 300 行（ESLint `max-lines`），图表组件只接收数据不发请求。`lib/api.ts` 统一请求；请求体和响应类型都由 `npm run api:types` 从 `frontend/openapi.json` 生成到 `lib/schema.ts`（`scripts/export_openapi.py` 从后端导出该文件，CI 检查两者都未过期）。响应结构在 [api/responses.py](../backend/app/api/responses.py) 用 Pydantic 声明，只描述接口已有的输出、不改变它：[response_guard.py](../backend/tests/response_guard.py) 在每个测试请求中逐字节比对声明前后的序列化结果。报告内容、证据、快照等自由结构在生成类型中是 `{ [key: string]: unknown }`，`lib/types.ts` 用 `Refine` 补上页面读取的字段；查询键与轮询规则集中在 `lib/queries.ts`（详情键挂在列表键之下，一次失效同时刷新；只在已有数据显示任务进行中时轮询，加载失败不会无限重试）；日期、错误提示和加载状态使用 `lib/dates.ts` 与 `components/`。URL 保留看板筛选；`lib/i18n.ts` 与消息字典管理中英文，localStorage 只保存 `shoppulse.language`，切换语言不重挂载页面、不丢表单、不翻译用户数据和历史报告。页面通过 TanStack Query 轮询，报告运行轨迹另用 `EventSource` 订阅 SSE，浏览器不支持或连接失败时退回轮询。React 负责格式化和绘图，不重新计算权威金额。新增状态或错误提示需同步中英文消息，避免在模块初始化时冻结翻译；`npm run check:i18n` 找出没有英文翻译的中文字符串（含之后再交给 `t()` 的标签表），`--strict` 同时拒绝不再使用的翻译。同一中文在不同语境含义不同时，用不同的中文键区分。报告的“数字来源”抽屉先用通俗的话说明统计期间、用到的数字（按字段路径换成“本期 净销售额”这样的名称）和假设检验的判断方法，编号、哈希、字段路径和原始记录收在默认折叠的“技术详情”里。错误码在界面上显示为说明文字，原代码保留在元素的 title 中；看板指标卡附一句释义。中文报告句子渲染时去掉两个汉字之间的空格，数字和英文两侧的空格保留。
 
-样式使用 CSS Modules（每个页面或组件一个 `*.module.css`）加三份全局样式：[tokens.css](../frontend/src/styles/tokens.css) 是全部颜色、圆角、阴影和间距的设计令牌（颜色按色相和 CIE L* 亮度命名，色差 ΔE2000 小于 2 的合并为一个令牌），`global.css` 与 `tables.css` 放元素级基础样式。组件测试（Vitest + Testing Library）用 MSW 回放 [src/test/api.json](../frontend/src/test/api.json)；该文件由后端测试 `test_visual_fixtures.py` 调用真实 API 录制，接口变化后重新录制即可，没有被应答的请求会让测试失败。视觉回归（`npm run test:visual`）用同一份录制数据在构建产物上截取中英文各 15 个页面的整页截图，并对每页运行 axe 检查（严重和关键问题失败）。字体渲染因系统而异，仓库只保存 Linux 基线，在任何系统上都用 CI 的 Playwright 容器检查和生成（`npm run test:visual:linux`，更新时加 `-- --update-snapshots=all`，需要 Docker）。
+样式使用 CSS Modules（每个页面或组件一个 `*.module.css`）加三份全局样式：[tokens.css](../frontend/src/styles/tokens.css) 是全部颜色、圆角、阴影、间距和字号的设计令牌（颜色按语义命名：文字、分隔线、填充、分组背景，强调色是品牌深绿，用于可操作元素，较亮的绿色表示良好、红色表示异常或删除、橙色表示需留意；只有浅色外观；侧边栏和顶栏使用半透明材质，内容区不使用），`global.css` 与 `tables.css` 放元素级基础样式。组件测试（Vitest + Testing Library）用 MSW 回放 [src/test/api.json](../frontend/src/test/api.json)；该文件由后端测试 `test_visual_fixtures.py` 调用真实 API 录制，接口变化后重新录制即可，没有被应答的请求会让测试失败。视觉回归（`npm run test:visual`）用同一份录制数据在构建产物上截取中英文各 15 个页面的整页截图，并对每页运行 axe 检查（严重和关键问题失败）。字体渲染因系统而异，仓库只保存 Linux 基线，在任何系统上都用 CI 的 Playwright 容器检查和生成（`npm run test:visual:linux`，更新时加 `-- --update-snapshots=all`，需要 Docker）。
 
 ## 本地开发
 
@@ -511,7 +511,7 @@ $env:E2E_MODEL_BASE_URL = 'http://mock-provider:8099/v1'
 npm run test:e2e
 ```
 
-后端共 285 个 pytest 用例，在随机 PostgreSQL schema 中执行真实迁移，每个 JSON 响应都与声明的响应结构比对；前端有 28 个 Vitest 用例、30 张视觉回归截图和 7 个 Playwright 端到端用例。指标与标准化模块的行/分支覆盖门槛均为 90%。主要回归范围：金额精度与分摊守恒、结构与费率分解守恒、计算型绑定的单位规则、假设判定与跨期复核、补丁修复与审稿、CSV/XLSX 等价、字段与资源边界、版本冻结、三种协议的真实 HTTP 与子进程管道、崩溃恢复与取消、出站策略、凭证加密与轮换、伪造证据、定时与推送、授权升级、英文导出、关联清理、离线导出，以及登录、锁定、会话失效和角色权限。测试角色需要创建/删除 schema 权限，PDF 测试需要 Chromium。浏览器测试以测试实例上的管理员登录，覆盖导入、看板、模型、报告、导出、运维和双语，关闭 trace 以避免采集配置表单里的凭证；不配置 `E2E_MODEL_BASE_URL` 时跳过模型流程。
+后端共 285 个 pytest 用例，在随机 PostgreSQL schema 中执行真实迁移，每个 JSON 响应都与声明的响应结构比对；前端有 28 个 Vitest 用例、30 张视觉回归截图和 6 个 Playwright 端到端用例。指标与标准化模块的行/分支覆盖门槛均为 90%。主要回归范围：金额精度与分摊守恒、结构与费率分解守恒、计算型绑定的单位规则、假设判定与跨期复核、补丁修复与审稿、CSV/XLSX 等价、字段与资源边界、版本冻结、三种协议的真实 HTTP 与子进程管道、崩溃恢复与取消、出站策略、凭证加密与轮换、伪造证据、定时与推送、授权升级、英文导出、关联清理、离线导出，以及登录、锁定、会话失效和角色权限。测试角色需要创建/删除 schema 权限，PDF 测试需要 Chromium。浏览器测试以测试实例上的管理员登录，覆盖导入、看板、模型、报告、导出、运维和双语，关闭 trace 以避免采集配置表单里的凭证；不配置 `E2E_MODEL_BASE_URL` 时跳过模型流程。
 
 ### Agent 评测
 

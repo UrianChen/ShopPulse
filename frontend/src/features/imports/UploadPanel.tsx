@@ -12,7 +12,6 @@ import { SourcePreview } from './SourcePreview';
 import type { Draft, Kind, UploadRecord } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 
 export function UploadPanel({ onCreated }: { onCreated: (id: string) => void }) {
@@ -101,7 +100,7 @@ export function UploadPanel({ onCreated }: { onCreated: (id: string) => void }) 
             }}
           />
         </label>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('导入名称')}
           <input
             aria-label={t('导入名称')}
@@ -111,7 +110,7 @@ export function UploadPanel({ onCreated }: { onCreated: (id: string) => void }) 
             required
           />
         </label>
-        <div className={cx(ui.formActions, forms.formActions)}>
+        <div className={ui.formActions}>
           <button className={cx(css.primary, ui.primary)} disabled={!file || busy} type="submit">
             {busy ? <LoaderCircle size={15} className={ui.spin} /> : <UploadCloud size={15} />}
             {busy ? t('正在解析…') : t('上传并预览')}
@@ -119,7 +118,7 @@ export function UploadPanel({ onCreated }: { onCreated: (id: string) => void }) 
           {record.data && ['ready', 'failed'].includes(record.data.status) && (
             <button
               type="button"
-              className={cx(ui.secondary, forms.secondary)}
+              className={ui.secondary}
               disabled={create.isPending}
               onClick={() =>
                 create.mutate({

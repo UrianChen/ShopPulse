@@ -4,7 +4,6 @@ import { SourcePreview } from './SourcePreview';
 import type { Config, Preview } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 
 const orderFields: Record<string, string> = {
@@ -55,8 +54,8 @@ export function MappingSection({ config, onChange, metadata, isOrder, disabled }
       <fieldset disabled={disabled}>
         <details className={ui.advancedSettings}>
           <summary>{t('文件解析设置')}</summary>
-          <div className={cx(ui.formGrid, forms.formGrid, css.parseOptions)}>
-            <label className={cx(css.field, ui.field, forms.field)}>
+          <div className={cx(ui.formGrid, css.parseOptions)}>
+            <label className={cx(css.field, ui.field)}>
               {t('工作表')}
               <input
                 aria-label={t('工作表')}
@@ -71,7 +70,7 @@ export function MappingSection({ config, onChange, metadata, isOrder, disabled }
                 ))}
               </datalist>
             </label>
-            <label className={cx(css.field, ui.field, forms.field)}>
+            <label className={cx(css.field, ui.field)}>
               {t('标题行')}
               <input
                 aria-label={t('标题行')}
@@ -82,7 +81,7 @@ export function MappingSection({ config, onChange, metadata, isOrder, disabled }
                 onChange={e => onChange({ ...config, header_row: Number(e.target.value) })}
               />
             </label>
-            <label className={cx(css.field, ui.field, forms.field)}>
+            <label className={cx(css.field, ui.field)}>
               {t('CSV 编码')}
               <select
                 aria-label={t('CSV 编码')}
@@ -93,7 +92,7 @@ export function MappingSection({ config, onChange, metadata, isOrder, disabled }
                 <option value="gb18030">GB18030</option>
               </select>
             </label>
-            <label className={cx(css.field, ui.field, forms.field)}>
+            <label className={cx(css.field, ui.field)}>
               {t('CSV 分隔符')}
               <select
                 aria-label={t('CSV 分隔符')}
@@ -110,7 +109,7 @@ export function MappingSection({ config, onChange, metadata, isOrder, disabled }
         <SourcePreview data={metadata} />
         {metadata && (
           <button
-            className={cx(css.textButton, ui.textButton, forms.textButton)}
+            className={cx(css.textButton, ui.textButton)}
             type="button"
             onClick={() =>
               onChange({
@@ -131,7 +130,7 @@ export function MappingSection({ config, onChange, metadata, isOrder, disabled }
         </datalist>
         <div className={css.mappingGrid}>
           {Object.entries(isOrder ? orderFields : costFields).map(([key, label]) => (
-            <label className={cx(css.field, ui.field, forms.field)} key={key}>
+            <label className={cx(css.field, ui.field)} key={key}>
               {t(label)}
               <input
                 aria-label={t(label)}

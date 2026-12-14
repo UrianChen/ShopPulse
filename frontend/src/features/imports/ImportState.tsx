@@ -1,7 +1,6 @@
 import { t, useLanguage } from '../../lib/i18n';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 
 const stateName: Record<string, string> = {
   mapping_required: '待确认映射',
@@ -17,15 +16,7 @@ const stateName: Record<string, string> = {
 export function ImportState({ value }: { value: string }) {
   useLanguage();
   return (
-    <span
-      className={cx(
-        ui.importState,
-        forms.importState,
-        ui[`state-${value}`],
-        forms[`state-${value}`],
-        'import-state',
-      )}
-    >
+    <span className={cx(ui.importState, ui[`state-${value}`], 'import-state')}>
       {t(stateName[value] ?? value)}
     </span>
   );

@@ -7,7 +7,6 @@ import { ErrorNotice } from '../../components/ErrorNotice';
 import { originOf, protocols, stages, strategies } from './constants';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './models.module.css';
 
 function ConsentUpgrade({ item, onRefresh }: { item: ModelConfig; onRefresh: () => void }) {
@@ -170,19 +169,17 @@ export function ModelCard({
         )}
         {busy && <p>{t('使用合成内容测试，最长约 90 秒。')}</p>}
       </div>
-      <p className={cx(ui.formHint, forms.formHint)}>
-        {t('点击测试将调用所填服务，可能产生少量模型费用。')}
-      </p>
+      <p className={ui.formHint}>{t('点击测试将调用所填服务，可能产生少量模型费用。')}</p>
       <ErrorNotice error={error} />
-      <div className={cx(ui.formActions, forms.formActions)}>
+      <div className={ui.formActions}>
         <button className={ui.primary} disabled={busy} onClick={() => void action('test')}>
           {t('测试连接')}
         </button>
-        <button className={cx(ui.secondary, forms.secondary)} disabled={busy} onClick={onEdit}>
+        <button className={ui.secondary} disabled={busy} onClick={onEdit}>
           {t('编辑')}
         </button>
         <button
-          className={cx(ui.textButton, forms.textButton)}
+          className={ui.textButton}
           disabled={busy}
           onClick={() => setConfirmDelete(!confirmDelete)}
         >
@@ -196,17 +193,10 @@ export function ModelCard({
             {item.name}
             {t('」及已保存的密钥？此操作无法撤销。')}
           </p>
-          <button
-            className={cx(ui.secondary, forms.secondary)}
-            disabled={busy}
-            onClick={() => void action('delete')}
-          >
+          <button className={ui.secondary} disabled={busy} onClick={() => void action('delete')}>
             {t('确认删除')}
           </button>
-          <button
-            className={cx(ui.textButton, forms.textButton)}
-            onClick={() => setConfirmDelete(false)}
-          >
+          <button className={ui.textButton} onClick={() => setConfirmDelete(false)}>
             {t('保留配置')}
           </button>
         </div>

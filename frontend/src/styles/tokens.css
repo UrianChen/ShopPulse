@@ -1,179 +1,103 @@
 /*
- * Design tokens: every colour, radius, shadow and spacing value of the stylesheets.
+ * Design tokens: every colour, radius, shadow, spacing and type size of the stylesheets.
  *
- * Colours are a palette named by hue family and CIE L* lightness (`--color-sage-46` is a
- * grey-green with L* 46; `-a20` marks 20% opacity), with role aliases for the main ones.
- * Colours closer than ΔE2000 2 (barely distinguishable side by side) share one token;
- * the role colours keep their exact values.
- * Radii and spacing are named by their size in pixels.
+ * Colours are semantic, after the system colour names of Apple's Human Interface Guidelines
+ * (label, separator, fill, grouped background). The app has a light appearance only. The
+ * accent is the brand's deep green, used for interactive elements; a brighter green marks
+ * good status, red is bad or destructive, orange needs attention. The `-text` variants reach 4.5:1 on the cell, grouped and tinted backgrounds.
+ * Spacing is named by its size in pixels; type sizes are the HIG text styles in rem.
  */
 :root {
-  --color-text: var(--color-teal-23);
-  --color-page: var(--color-gray-97);
-  --color-accent: var(--color-green-35);
-  --color-muted: var(--color-sage-47-4);
-  --color-line: var(--color-sage-90-3);
-  --color-surface: var(--color-white);
-  --color-soft: var(--color-sage-95);
+  color-scheme: light;
 
-  --color-amber-39: #884d32;
-  --color-amber-43: #7c632a;
-  --color-amber-44: #88612e;
-  --color-amber-44-2: #886220;
-  --color-amber-45: #7e682b;
-  --color-amber-47: #806e45;
-  --color-amber-46: #7a6b43;
-  --color-amber-59: #b28364;
-  --color-amber-69: #c2a38b;
-  --color-amber-82: #e7c7ac;
-  --color-gray-96: #eef4f6;
-  --color-gray-97: #f5f6f3;
-  --color-gray-100-a64: #ffffffa3;
-  --color-gray-100-a80: #ffffffcc;
-  --color-gray-100-a85: #ffffffd9;
-  --color-green-23-a8: #193d2414;
-  --color-green-28: #174b39;
-  --color-green-30: #254e3c;
-  --color-green-30-2: #294e35;
-  --color-green-32: #25553d;
-  --color-green-34: #2e5839;
-  --color-green-34-2: #2f5844;
-  --color-green-35: #235b48;
-  --color-green-36: #375f33;
-  --color-green-37: #435f36;
-  --color-green-38: #2f6349;
-  --color-green-38-2: #3b614b;
-  --color-green-39: #466440;
-  --color-green-40: #386a3b;
-  --color-green-40-2: #3f684a;
-  --color-green-40-3: #45673b;
-  --color-green-41: #4d674d;
-  --color-green-42: #466b43;
-  --color-green-43: #3c7237;
-  --color-green-43-2: #526d46;
-  --color-green-43-3: #566c4b;
-  --color-green-44: #517042;
-  --color-green-45: #58734e;
-  --color-green-46: #2f7a4a;
-  --color-green-46-2: #3b795d;
-  --color-green-46-3: #4f765b;
-  --color-green-46-4: #5e7251;
-  --color-green-47: #54784a;
-  --color-green-45-3: #587149;
-  --color-green-48: #637958;
-  --color-green-49: #5a7e48;
-  --color-green-46-5: #597547;
-  --color-green-45-2: #5a714a;
-  --color-green-49-2: #697a5a;
-  --color-green-58: #6a9563;
-  --color-green-58-2: #789365;
-  --color-green-58-3: #7b9270;
-  --color-green-59: #81965e;
-  --color-green-61: #6d9c84;
-  --color-green-61-2: #779f68;
-  --color-green-61-3: #84997b;
-  --color-green-67: #8fac71;
-  --color-green-68: #91ad87;
-  --color-green-71: #9db689;
-  --color-green-74: #a5be99;
-  --color-green-90: #dbeaac;
-  --color-red-38: #9b372f;
-  --color-red-40: #9c4138;
-  --color-red-41: #a1452f;
-  --color-red-45: #995b43;
-  --color-red-48: #ae5a48;
-  --color-red-87: #f0d4cc;
-  --color-red-92: #f6e6e1;
-  --color-red-96: #fff0ec;
-  --color-sage-16-a8: #192b2215;
-  --color-sage-16-a33: #192b2255;
-  --color-sage-24: #263f32;
-  --color-sage-28-a6: #2c493710;
-  --color-sage-31: #374e3d;
-  --color-sage-34: #3d5743;
-  --color-sage-36: #3e5c4e;
-  --color-sage-38: #47604c;
-  --color-sage-41: #4c6652;
-  --color-sage-45: #5c6f5c;
-  --color-sage-45-2: #5e7158;
-  --color-sage-45-3: #5d6e65;
-  --color-sage-47-2: #65755c;
-  --color-sage-47-4: #61736b;
-  --color-sage-47-3: #657368;
-  --color-sage-47: #62745a;
-  --color-sage-54: #778477;
-  --color-sage-49-3: #6c7870;
-  --color-sage-57: #7a8d75;
-  --color-sage-49: #6c7963;
-  --color-sage-76: #aebfaf;
-  --color-sage-81: #bdcfb0;
-  --color-sage-88: #d6dfd7;
-  --color-sage-90: #d6e6d9;
-  --color-sage-90-2: #dbe6c9;
-  --color-sage-90-3: #dfe5de;
-  --color-sage-91: #dfe9d3;
-  --color-sage-92: #e4ebdd;
-  --color-sage-94: #e5f1e9;
-  --color-sage-94-2: #eaf0dd;
-  --color-sage-95: #eef3ec;
-  --color-sage-96: #eef5e7;
-  --color-sand-85: #ebceba;
-  --color-sand-89: #e9dfc1;
-  --color-sand-90: #eee1c9;
-  --color-sand-93: #f2ecd5;
-  --color-sand-95: #f7f1df;
-  --color-sand-96: #f8f5e9;
-  --color-sand-96-2: #fff4d9;
-  --color-sand-97: #fff5e8;
-  --color-sand-97-2: #fff6ee;
-  --color-teal-23: #223b35;
-  --color-teal-41: #386777;
-  --color-white: #ffffff;
+  /* Backgrounds */
+  --bg-grouped: #f3f5f1;
+  --bg-cell: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-bar: #f8f9f6;
 
-  --radius-card: 14px;
-  --radius-3: 3px;
-  --radius-4: 4px;
-  --radius-5: 5px;
-  --radius-7: 7px;
-  --radius-8: 8px;
-  --radius-9: 9px;
-  --radius-10: 10px;
-  --radius-11: 11px;
-  --radius-12: 12px;
-  --radius-16: 16px;
+  /* Text */
+  --label: #000000;
+  --label-2: rgba(60, 60, 67, 0.78);
+  --label-3: rgba(60, 60, 67, 0.3);
+  --placeholder: rgba(60, 60, 67, 0.76);
+  --separator: rgba(60, 60, 67, 0.2);
+  --control-border: rgba(60, 60, 67, 0.5);
+  --on-accent: #ffffff;
 
-  --shadow-card: 0 1px 4px var(--color-green-23-a8);
-  --shadow-control: 0 1px 3px var(--color-sage-28-a6);
-  --shadow-drawer: -10px 0 30px var(--color-sage-16-a8);
+  /* Fills */
+  --fill: rgba(120, 120, 128, 0.2);
+  --fill-2: rgba(120, 120, 128, 0.12);
+  --fill-3: rgba(120, 120, 128, 0.06);
+  --segment-selected: #ffffff;
+  --scrim: rgba(0, 0, 0, 0.35);
+
+  /* Interactive */
+  --accent: #2f7a5c;
+  --accent-fill: #235b48;
+  --accent-fill-hover: #174b39;
+  --accent-text: #235b48;
+  --accent-bg: rgba(35, 91, 72, 0.1);
+
+  /* Status */
+  --green: #34c759;
+  --green-text: #166c2c;
+  --green-bg: rgba(52, 199, 89, 0.14);
+  --red: #ff3b30;
+  --red-fill: #d92d23;
+  --red-text: #b3241b;
+  --red-bg: rgba(255, 59, 48, 0.1);
+  --orange: #ff9500;
+  --orange-text: #8a4b00;
+  --orange-bg: rgba(255, 149, 0, 0.14);
+
+  /* Materials: only the sidebar and the top bar, never content */
+  --glass-bg: rgba(248, 249, 246, 0.72);
+  --glass-filter: blur(24px) saturate(180%);
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.12), 0 3px 8px rgba(0, 0, 0, 0.06);
+  --shadow-drawer: -8px 0 32px rgba(0, 0, 0, 0.12);
 
   --space-2: 2px;
-  --space-3: 3px;
   --space-4: 4px;
-  --space-5: 5px;
   --space-6: 6px;
-  --space-7: 7px;
   --space-8: 8px;
-  --space-9: 9px;
-  --space-10: 10px;
-  --space-11: 11px;
   --space-12: 12px;
-  --space-13: 13px;
-  --space-14: 14px;
-  --space-15: 15px;
   --space-16: 16px;
-  --space-17: 17px;
-  --space-18: 18px;
   --space-20: 20px;
-  --space-21: 21px;
-  --space-22: 22px;
   --space-24: 24px;
-  --space-25: 25px;
-  --space-26: 26px;
-  --space-28: 28px;
-  --space-30: 30px;
   --space-32: 32px;
-  --space-34: 34px;
-  --space-36: 36px;
-  --space-38: 38px;
   --space-40: 40px;
+
+  --font:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Segoe UI', Roboto,
+    'Helvetica Neue', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --text-large-title: 2.125rem;
+  --text-title-1: 1.75rem;
+  --text-title-2: 1.375rem;
+  --text-title-3: 1.25rem;
+  --text-body: 1.0625rem;
+  --text-callout: 1rem;
+  --text-subhead: 0.9375rem;
+  --text-footnote: 0.8125rem;
+  --text-caption: 0.75rem;
+
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-fast: 0.15s;
+  --dur-base: 0.35s;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --label-2: rgba(60, 60, 67, 0.9);
+    --separator: rgba(60, 60, 67, 0.6);
+    --control-border: rgba(60, 60, 67, 0.8);
+  }
 }

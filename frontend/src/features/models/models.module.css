@@ -1,50 +1,73 @@
 .model-result {
-  padding: var(--space-16);
-  background: var(--color-page);
+  margin-top: var(--space-24);
+  padding: var(--space-20);
+  background: var(--fill-3);
+  border-radius: var(--radius-sm);
+  color: var(--label-2);
 }
 .model-result.usable {
-  background: var(--color-sage-96);
+  background: var(--green-bg);
 }
 .model-result strong {
-  color: var(--color-green-36);
+  color: var(--label);
 }
 .model-card-title h2 {
-  font-size: 20px;
+  font-size: var(--text-title-3);
+  overflow-wrap: anywhere;
 }
 .model-card-title p,
 .model-meta,
 .model-result small {
-  color: var(--color-sage-47-2);
+  color: var(--label-2);
 }
 .model-meta {
-  font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  color: var(--label-2);
+  font-size: var(--text-subhead);
 }
 .model-consent {
-  background: var(--color-soft);
-  color: var(--color-green-37);
+  color: var(--label);
+  display: flex;
+  gap: var(--space-16);
+  background: var(--fill-3);
+  padding: var(--space-20);
+  border-radius: var(--radius-sm);
+  margin-top: var(--space-24);
 }
 .model-consent p {
-  color: var(--color-green-46-4);
-  font-size: 15px;
+  font-size: var(--text-subhead);
+  line-height: 1.6;
+  color: var(--label-2);
+  margin-top: var(--space-12);
+  overflow-wrap: anywhere;
 }
 .model-editor {
   max-width: 960px;
+  margin-bottom: var(--space-24);
 }
 .capability-list > div {
-  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: var(--space-8) 0;
+  border-top: 1px solid var(--separator);
+  gap: var(--space-8);
+  font-size: var(--text-subhead);
 }
 .passed {
-  color: var(--color-green-43);
+  color: var(--green-text);
 }
 .limited {
-  color: var(--color-amber-44-2);
+  color: var(--orange-text);
 }
 .capability-details {
   margin-top: var(--space-12);
 }
 .capability-details summary {
-  color: var(--color-green-45);
-  font-size: 14px;
+  color: var(--label-2);
+  font-size: var(--text-subhead);
 }
 .models-grid {
   display: grid;
@@ -57,163 +80,107 @@
 .model-card-title {
   display: flex;
   align-items: center;
-  gap: var(--space-14);
+  gap: var(--space-16);
 }
 .model-card-title > div {
   min-width: 0;
   flex: 1;
 }
-.model-card-title h2 {
-  font-size: 19px;
-  overflow-wrap: anywhere;
-}
 .model-card-title p {
-  font-size: 14px;
-  color: var(--color-sage-45-3);
+  font-size: var(--text-subhead);
+  color: var(--label-2);
   margin-top: var(--space-6);
   overflow-wrap: anywhere;
 }
 .model-url {
-  font-size: 14px;
-  color: var(--color-sage-45-2);
+  font-size: var(--text-subhead);
+  color: var(--label-2);
   overflow-wrap: anywhere;
-  margin: var(--space-20) 0 var(--space-14);
-}
-.model-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-15);
-  color: var(--color-sage-45-3);
-  font-size: 14px;
+  margin: var(--space-20) 0 var(--space-16);
 }
 .model-meta > span {
   display: flex;
   align-items: center;
-  gap: var(--space-5);
-}
-.model-result {
-  margin-top: var(--space-22);
-  padding: var(--space-18);
-  background: var(--color-page);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-9);
-  color: var(--color-sage-45-3);
-}
-.model-result.usable {
-  background: var(--color-soft);
+  gap: var(--space-4);
 }
 .model-result > strong {
   display: flex;
   align-items: center;
   gap: var(--space-8);
-  font-size: 15px;
+  font-size: var(--text-subhead);
 }
 .model-result > p {
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: var(--text-subhead);
+  line-height: 1.6;
   margin-top: var(--space-12);
 }
 .model-result small {
   display: block;
-  font-size: 14px;
-  margin-top: var(--space-14);
-  color: var(--color-sage-45-3);
+  font-size: var(--text-subhead);
+  margin-top: var(--space-16);
+  color: var(--label-2);
 }
 .capability-list {
-  margin-top: var(--space-14);
-}
-.capability-list > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  padding: var(--space-9) 0;
-  border-top: 1px solid var(--color-sage-92);
-  gap: var(--space-7);
-  font-size: 14px;
+  margin-top: var(--space-16);
 }
 .capability-list p {
   width: 100%;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--color-sage-45-3);
-}
-.passed {
-  color: var(--color-green-47);
-}
-.limited {
-  color: var(--color-sage-45-3);
-}
-.model-editor {
-  margin-bottom: var(--space-24);
+  font-size: var(--text-subhead);
+  line-height: 1.6;
+  color: var(--label-2);
 }
 .model-editor fieldset {
   padding: 0;
   border: 0;
   min-width: 0;
 }
-.model-consent {
-  display: flex;
-  gap: var(--space-14);
-  background: var(--color-page);
-  padding: var(--space-20);
-  border: 1px solid var(--color-sage-92);
-  border-radius: var(--radius-9);
-  margin-top: var(--space-22);
-}
 .model-consent > svg {
   flex-shrink: 0;
-  color: var(--color-sage-45-3);
+  color: var(--label-2);
 }
 .model-consent > div {
   min-width: 0;
 }
 .model-consent strong {
-  font-size: 15px;
-  color: var(--color-green-48);
-}
-.model-consent p {
-  font-size: 14px;
-  line-height: 1.8;
-  color: var(--color-sage-45-3);
-  margin-top: var(--space-10);
-  overflow-wrap: anywhere;
+  font-size: var(--text-subhead);
+  color: var(--label);
 }
 .model-consent .check-field {
   margin-bottom: 0;
 }
 .model-empty {
   text-align: center;
-  padding: 55px var(--space-20);
-  color: var(--color-sage-45-3);
+  padding: 56px var(--space-20);
+  color: var(--label-2);
 }
 .model-empty > svg {
-  margin-bottom: var(--space-18);
+  margin-bottom: var(--space-20);
 }
 .model-empty h2 {
-  font-size: 22px;
+  font-size: var(--text-title-2);
 }
 .model-empty p {
-  font-size: 15px;
-  line-height: 1.9;
+  font-size: var(--text-subhead);
+  line-height: 1.6;
   margin: var(--space-16) 0 var(--space-24);
-  color: var(--color-sage-45-3);
+  color: var(--label-2);
 }
 .model-empty button {
   margin: auto;
 }
 .delete-confirm {
-  border-top: 1px solid var(--color-sage-92);
+  border-top: 1px solid var(--separator);
   margin-top: var(--space-20);
-  padding-top: var(--space-14);
+  padding-top: var(--space-16);
 }
 .delete-confirm p {
-  font-size: 14px;
+  font-size: var(--text-subhead);
   margin-bottom: var(--space-12);
-  line-height: 1.8;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 .delete-confirm button {
-  margin-right: var(--space-14);
+  margin-right: var(--space-16);
 }
 @media (max-width: 1100px) {
   .models-grid {

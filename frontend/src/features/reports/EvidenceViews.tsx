@@ -14,7 +14,6 @@ import { hypothesisReasons, hypothesisStates, metricNames, toolNames } from './l
 import type { HistoryWindow, OnEvidence } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './reports.module.css';
 
 type Value = { value: string | null; unit: string; quality?: string; signed?: boolean };
@@ -259,7 +258,7 @@ function Numbers({ record, result }: ViewProps) {
         ))}
       </ul>
       {leaves.length > MAX_LEAVES && (
-        <p className={cx(ui.formHint, forms.formHint)}>
+        <p className={ui.formHint}>
           {t('另有 {0} 个数字，见技术详情。', leaves.length - MAX_LEAVES)}
         </p>
       )}
@@ -281,7 +280,7 @@ export function EvidenceView(props: ViewProps) {
   const scope = props.record.scope;
   return (
     <>
-      <p className={cx(ui.formHint, forms.formHint)}>
+      <p className={ui.formHint}>
         {t(toolNames[props.record.tool] ?? props.record.tool)}
         {scope?.start &&
           scope.end_exclusive &&

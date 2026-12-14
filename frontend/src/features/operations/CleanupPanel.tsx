@@ -7,7 +7,6 @@ import { keys } from '../../lib/queries';
 import type { Plan } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './operations.module.css';
 
 const labels: Record<string, string> = {
@@ -67,17 +66,14 @@ export function CleanupPanel() {
   return (
     <section className={cx(css.panel, ui.panel)}>
       <h2>{t('清理与删除')}</h2>
-      <p className={cx(ui.formHint, forms.formHint)}>
+      <p className={ui.formHint}>
         {t('删除会影响关联报告及导出，请先核对预览。仅在任务空闲时执行。')}
       </p>
-      <button
-        className={cx(ui.secondary, forms.secondary)}
-        onClick={() => preview.mutate('/operations/cleanup')}
-      >
+      <button className={ui.secondary} onClick={() => preview.mutate('/operations/cleanup')}>
         {t('预览到期清理')}
       </button>
-      <div className={cx(css.formGrid, ui.formGrid, forms.formGrid)}>
-        <label className={cx(ui.field, forms.field)}>
+      <div className={cx(css.formGrid, ui.formGrid)}>
+        <label className={ui.field}>
           {t('删除对象类型')}
           <select
             value={kind}
@@ -92,7 +88,7 @@ export function CleanupPanel() {
             <option value="upload">{t('上传及所有关联数据')}</option>
           </select>
         </label>
-        <label className={cx(ui.field, forms.field)}>
+        <label className={ui.field}>
           {t('对象 ID')}
           <input
             value={target}
@@ -105,7 +101,7 @@ export function CleanupPanel() {
         </label>
       </div>
       <button
-        className={cx(ui.secondary, forms.secondary)}
+        className={ui.secondary}
         disabled={!target.trim() || preview.isPending}
         onClick={() =>
           preview.mutate(`/operations/deletion/${kind}/${encodeURIComponent(target.trim())}`)
@@ -123,7 +119,7 @@ export function CleanupPanel() {
               </li>
             ))}
           </ul>
-          <label className={cx(ui.field, forms.field)}>
+          <label className={ui.field}>
             {t('输入“确认删除”以执行')}
             <input value={confirm} onChange={e => setConfirm(e.target.value)} />
           </label>
@@ -134,7 +130,7 @@ export function CleanupPanel() {
           >
             {t('执行已预览操作')}
           </button>
-          <button className={cx(ui.secondary, forms.secondary)} onClick={() => setPlan(null)}>
+          <button className={ui.secondary} onClick={() => setPlan(null)}>
             {t('返回')}
           </button>
         </div>

@@ -2,7 +2,6 @@ import { t, useLanguage } from '../../lib/i18n';
 import type { CostVersionDetail } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 
 type Props = { detail: CostVersionDetail; onClose: () => void };
@@ -17,11 +16,11 @@ export function CostDetail({ detail, onClose }: Props) {
           <h2>{detail.name}</h2>
           <p>{t('不可变成本版本 · 前 20 行 · 金额为主货币单位')}</p>
         </div>
-        <button className={cx(css.textButton, ui.textButton, forms.textButton)} onClick={onClose}>
+        <button className={cx(css.textButton, ui.textButton)} onClick={onClose}>
           {t('收起')}
         </button>
       </div>
-      <div className={cx(css.tableScroll, ui.tableScroll, forms.tableScroll)}>
+      <div className={cx(css.tableScroll, ui.tableScroll)}>
         <table>
           <thead>
             <tr>

@@ -6,7 +6,7 @@
 
 > **Try it online: [https://shoppulse.urianchen.dev](https://shoppulse.urianchen.dev)**
 
-Current version `4.0.0` · Desktop web · Self-hosted, single store · Chinese and English UI and reports · MIT
+Current version `4.1.0` · Desktop web · Self-hosted, single store · Chinese and English UI and reports · MIT
 
 [How it works](#how-it-works) · [Quick start](#quick-start) · [Walkthrough](#walkthrough) · [Evaluation](#evaluation) · [Architecture](#architecture) · [Design decisions](#design-decisions) · [Release history](#release-history) · [Technical documentation](docs/TECHNICAL.en.md)
 
@@ -204,7 +204,7 @@ React single-page app → FastAPI (short transactions and job creation only) →
 | Isolation | The model subprocess holds the key and can reach the network but not the database; tool requests go back to the Worker over an anonymous pipe; the parent re-validates with its own evidence |
 | Egress | Hardened in-house HTTP client: DNS validation, pinned IPs, rejects private networks, redirects and environment proxies; exact-origin allow list |
 | Credentials | AES-256-GCM + HKDF with key-version rotation; the key reaches the subprocess over stdin, never echoed or logged |
-| Tests | 273 pytest cases (real PostgreSQL schemas), 24 Vitest, 24 visual regression screenshots + axe, 7 Playwright end-to-end; 90% coverage threshold for the metrics and normalisation modules |
+| Tests | 285 pytest cases (real PostgreSQL schemas), 28 Vitest, 30 visual regression screenshots + axe, 6 Playwright end-to-end; 90% coverage threshold for the metrics and normalisation modules |
 | Observability | Optional OpenTelemetry (OTLP/HTTP): `agent.run → agent.workflow → gen_ai.chat / tool.*`, with no prompts or data in attributes |
 
 The full data model, metric definitions, tool list, evidence grammar, hypothesis test rules, API and operations are in the [technical documentation](docs/TECHNICAL.en.md).
@@ -218,6 +218,8 @@ The full data model, metric definitions, tool list, evidence grammar, hypothesis
 - **Why separate offline and online evaluation?** The offline gate ensures code changes do not break the pipeline, runs in seconds and must pass in CI. Model quality is random and costs money, so it runs separately, three times to show the spread, and goes into a baseline. Mixing the two makes CI flaky or hides model regressions.
 
 ## Release history
+
+**4.1.0 · 2026-12-14** — Interface redesign: the frontend is restyled after Apple's Human Interface Guidelines. Colors are now design tokens named by role, the brand's deep green stays as the accent, and green, red and orange mark good, bad and attention. Content cards lose their borders and shadows, the sidebar and the sticky top bar use a translucent material, and the language and import-type switches are segmented controls. On the dashboard, net sales is the one filled card. Duplicate form style modules are merged, and the trend chart takes its colors from the tokens. No API or database changes; upgrading needs no extra steps.
 
 **4.0.0 · 2026-11-29** — Accounts and permissions: sign-in sessions, administrators and ordinary users, user management and an audit log that records who acted; administrators maintain model configurations, which the whole shop shares. Server deployment: a Caddy proxy obtains and renews HTTPS certificates. Easier to read: "Source" first explains the period, the numbers used and how a test is judged in plain words, with IDs, hashes and raw data under "Technical details"; error codes become sentences; dashboard metrics carry definitions. Evidence grammar 3.1: common Chinese words no longer count as numbers, the previous period's data quality can be cited, and repair hints name the fields that do bind; Chinese sentences lose stray spaces between characters. Dashboard filters are stacked again. Migration `0004_accounts`.
 

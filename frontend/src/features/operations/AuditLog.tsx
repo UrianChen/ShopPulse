@@ -6,7 +6,6 @@ import { keys } from '../../lib/queries';
 import type { AuditEntry } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './operations.module.css';
 
 const PAGE_SIZE = 50;
@@ -21,12 +20,12 @@ export function AuditLog() {
   return (
     <section className={cx(css.panel, ui.panel)}>
       <h2>{t('操作审计')}</h2>
-      <button className={cx(ui.textButton, forms.textButton)} onClick={() => void audit.refetch()}>
+      <button className={ui.textButton} onClick={() => void audit.refetch()}>
         {t('刷新记录')}
       </button>
       {/* Keyboard users can scroll the wide table. */}
       <div
-        className={cx(css.tableScroll, ui.tableScroll, forms.tableScroll)}
+        className={cx(css.tableScroll, ui.tableScroll)}
         role="region"
         aria-label={t('操作审计')}
         tabIndex={0}
@@ -61,16 +60,16 @@ export function AuditLog() {
           </tbody>
         </table>
       </div>
-      <div className={cx(ui.pagination, forms.pagination)}>
+      <div className={ui.pagination}>
         <button
-          className={cx(ui.secondary, forms.secondary)}
+          className={ui.secondary}
           disabled={!offset}
           onClick={() => setOffset(offset - PAGE_SIZE)}
         >
           {t('上一页')}
         </button>
         <button
-          className={cx(ui.secondary, forms.secondary)}
+          className={ui.secondary}
           disabled={(audit.data?.length ?? 0) < PAGE_SIZE}
           onClick={() => setOffset(offset + PAGE_SIZE)}
         >

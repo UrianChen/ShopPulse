@@ -4611,7 +4611,7 @@
   },
   "info": {
     "title": "ShopPulse API",
-    "version": "4.0.0"
+    "version": "4.1.0"
   },
   "openapi": "3.1.0",
   "paths": {

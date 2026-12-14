@@ -2,7 +2,6 @@ import { t, useLanguage } from '../../lib/i18n';
 import type { OrderVersionDetail } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 
 type Props = { detail: OrderVersionDetail; onClose: () => void };
@@ -18,7 +17,7 @@ export function DatasetDetail({ detail, onClose }: Props) {
           <h2>{detail.name}</h2>
           <p>{t('标准化明细预览 · 金额以最小货币单位显示（CNY 为分）')}</p>
         </div>
-        <button className={cx(css.textButton, ui.textButton, forms.textButton)} onClick={onClose}>
+        <button className={cx(css.textButton, ui.textButton)} onClick={onClose}>
           {t('收起')}
         </button>
       </div>
@@ -39,7 +38,7 @@ export function DatasetDetail({ detail, onClose }: Props) {
           {detail.snapshot.file_sha256}
         </span>
       </div>
-      <div className={cx(css.tableScroll, ui.tableScroll, forms.tableScroll)}>
+      <div className={cx(css.tableScroll, ui.tableScroll)}>
         <table>
           <thead>
             <tr>

@@ -7,7 +7,6 @@ import { anyActive, keys, POLL, pollWhile } from '../../lib/queries';
 import type { Schema } from '../../lib/types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './reports.module.css';
 
 type Export = Schema<'ExportArtifact'>;
@@ -36,9 +35,9 @@ export function Exports({ reportId }: { reportId: string }) {
   return (
     <section className={cx(css.panel, ui.panel, css.reportExports)}>
       <h2>{t('导出报告')}</h2>
-      <p className={cx(ui.formHint, forms.formHint)}>{t('包含图表与证据，保留报告原文。')}</p>
-      <div className={cx(css.formGrid, ui.formGrid, forms.formGrid)}>
-        <label className={cx(ui.field, forms.field)}>
+      <p className={ui.formHint}>{t('包含图表与证据，保留报告原文。')}</p>
+      <div className={cx(css.formGrid, ui.formGrid)}>
+        <label className={ui.field}>
           {t('导出格式')}
           <select
             value={format}
@@ -81,10 +80,7 @@ export function Exports({ reportId }: { reportId: string }) {
               }
             </span>
             {row.status === 'ready' && new Date(row.expires_at) > new Date() ? (
-              <a
-                className={cx(ui.textButton, forms.textButton)}
-                href={`/api/v1/exports/${row.id}/download`}
-              >
+              <a className={ui.textButton} href={`/api/v1/exports/${row.id}/download`}>
                 {t('下载')} {row.format.toUpperCase()}
               </a>
             ) : row.error_code ? (

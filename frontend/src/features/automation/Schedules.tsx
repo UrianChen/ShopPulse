@@ -13,7 +13,6 @@ import { ScheduleForm } from './ScheduleForm';
 import type { Schedule } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './automation.module.css';
 
 export function Schedules() {
@@ -68,9 +67,7 @@ export function Schedules() {
             <CalendarClock size={19} />
             {t('定时周报')}
           </h2>
-          <p className={cx(ui.formHint, forms.formHint)}>
-            {t('按计划自动生成新一期报告，并可推送到群机器人。')}
-          </p>
+          <p className={ui.formHint}>{t('按计划自动生成新一期报告，并可推送到群机器人。')}</p>
         </div>
         <button className={ui.primary} disabled={!!editing} onClick={() => setEditing('new')}>
           <Plus size={16} />
@@ -97,7 +94,7 @@ export function Schedules() {
         />
       )}
       {schedules.data?.length === 0 && !editing && (
-        <p className={cx(ui.emptyCopy, forms.emptyCopy)}>{t('还没有定时周报。')}</p>
+        <p className={ui.emptyCopy}>{t('还没有定时周报。')}</p>
       )}
       <div className={css.scheduleList}>
         {schedules.data?.map(item => (
@@ -142,22 +139,19 @@ export function Schedules() {
                 </small>
               )}
             </div>
-            <div className={cx(ui.formActions, forms.formActions)}>
-              <button className={cx(ui.secondary, forms.secondary)} onClick={() => void run(item)}>
+            <div className={ui.formActions}>
+              <button className={ui.secondary} onClick={() => void run(item)}>
                 <Play size={15} />
                 {t('立即运行')}
               </button>
               <button
-                className={cx(ui.secondary, forms.secondary)}
+                className={ui.secondary}
                 disabled={!!editing}
                 onClick={() => setEditing(item)}
               >
                 {t('编辑')}
               </button>
-              <button
-                className={cx(ui.textButton, forms.textButton)}
-                onClick={() => void remove(item)}
-              >
+              <button className={ui.textButton} onClick={() => void remove(item)}>
                 <Trash2 size={15} />
                 {t('删除')}
               </button>

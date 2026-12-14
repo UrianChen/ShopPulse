@@ -2,7 +2,6 @@ import { t, useLanguage } from '../../lib/i18n';
 import type { Config, Options, Version } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 
 type Props = {
@@ -21,8 +20,8 @@ export function OrderOptions(props: Props) {
   const o = config.options;
   return (
     <>
-      <div className={cx(ui.formGrid, forms.formGrid)}>
-        <label className={cx(css.field, ui.field, forms.field)}>
+      <div className={ui.formGrid}>
+        <label className={cx(css.field, ui.field)}>
           {t('输入金额单位')}
           <select
             aria-label={t('输入金额单位')}
@@ -33,7 +32,7 @@ export function OrderOptions(props: Props) {
             <option value="minor">{t('分（最小货币单位）')}</option>
           </select>
         </label>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('金额层级')}
           <select
             aria-label={t('金额层级')}
@@ -46,7 +45,7 @@ export function OrderOptions(props: Props) {
             <option value="derived">{t('单价 × 数量 − 明细优惠')}</option>
           </select>
         </label>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('支付状态口径')}
           <select
             aria-label={t('支付状态口径')}
@@ -57,7 +56,7 @@ export function OrderOptions(props: Props) {
             <option value="confirmed_all_paid">{t('确认文件中全部已支付')}</option>
           </select>
         </label>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('退款数据')}
           <select
             aria-label={t('退款数据')}
@@ -69,7 +68,7 @@ export function OrderOptions(props: Props) {
             <option value="confirmed_none">{t('确认覆盖范围内无退款')}</option>
           </select>
         </label>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('退款层级')}
           <select
             aria-label={t('退款层级')}
@@ -80,7 +79,7 @@ export function OrderOptions(props: Props) {
             <option value="order">{t('订单退款，按实付分摊（估算）')}</option>
           </select>
         </label>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('关联成本版本')}
           <select
             aria-label={t('关联成本版本')}
@@ -98,7 +97,7 @@ export function OrderOptions(props: Props) {
         </label>
       </div>
       {o.payment_state_mode === 'mapped' && (
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('支付状态映射')}
           <textarea
             aria-label={t('支付状态映射')}
@@ -107,13 +106,13 @@ export function OrderOptions(props: Props) {
             placeholder={t('已付款=paid\n待付款=unpaid\n已取消=cancelled_unpaid')}
             onChange={e => onStatusMapping(e.target.value)}
           />
-          <span className={cx(ui.formHint, forms.formHint)}>
+          <span className={ui.formHint}>
             {t('每行：源表状态=paid / unpaid / cancelled_unpaid')}
           </span>
         </label>
       )}
-      <div className={cx(ui.formGrid, forms.formGrid, css.threeCols)}>
-        <label className={cx(css.field, ui.field, forms.field)}>
+      <div className={cx(ui.formGrid, css.threeCols)}>
+        <label className={cx(css.field, ui.field)}>
           {t('覆盖开始')}
           <input
             aria-label={t('覆盖开始')}
@@ -122,7 +121,7 @@ export function OrderOptions(props: Props) {
             onChange={e => option('coverage_start', e.target.value)}
           />
         </label>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('覆盖结束（不含）')}
           <input
             aria-label={t('覆盖结束（不含）')}
@@ -131,7 +130,7 @@ export function OrderOptions(props: Props) {
             onChange={e => option('coverage_end_exclusive', e.target.value)}
           />
         </label>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('数据截止时间')}
           <input
             aria-label={t('数据截止时间')}
@@ -141,7 +140,7 @@ export function OrderOptions(props: Props) {
           />
         </label>
       </div>
-      <label className={cx(ui.checkField, forms.checkField)}>
+      <label className={ui.checkField}>
         <input
           type="checkbox"
           checked={o.coverage_confirmed}

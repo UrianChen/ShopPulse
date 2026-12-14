@@ -2,7 +2,6 @@ import { locale, t, useLanguage } from '../../lib/i18n';
 import type { Status } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './operations.module.css';
 
 const size = (value: number) =>
@@ -43,7 +42,7 @@ export function ServiceStatus({ status }: { status: Status }) {
       <details className={css.workerDetails}>
         <summary>{t('Worker 详情')}</summary>
         {status.workers.map(w => (
-          <p className={cx(ui.formHint, forms.formHint)} key={w.id}>
+          <p className={ui.formHint} key={w.id}>
             Worker {w.id.slice(0, 8)} · {w.online ? t('在线') : t('心跳过期')} · {size(w.rss_bytes)}{' '}
             · {new Date(w.heartbeat_at).toLocaleString(locale())}
           </p>

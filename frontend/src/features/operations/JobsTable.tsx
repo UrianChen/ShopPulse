@@ -6,7 +6,6 @@ import { keys } from '../../lib/queries';
 import type { Task } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './operations.module.css';
 
 const statusName: Record<string, string> = {
@@ -31,10 +30,10 @@ export function JobsTable({ jobs }: { jobs: Task[] | undefined }) {
   return (
     <section className={cx(css.panel, ui.panel)}>
       <h2>{t('最近任务')}</h2>
-      <p className={cx(ui.formHint, forms.formHint)}>{t('取消后，已发送的模型请求仍可能计费。')}</p>
+      <p className={ui.formHint}>{t('取消后，已发送的模型请求仍可能计费。')}</p>
       {/* Keyboard users can scroll the wide table. */}
       <div
-        className={cx(css.tableScroll, ui.tableScroll, forms.tableScroll)}
+        className={cx(css.tableScroll, ui.tableScroll)}
         role="region"
         aria-label={t('最近任务')}
         tabIndex={0}
@@ -65,7 +64,7 @@ export function JobsTable({ jobs }: { jobs: Task[] | undefined }) {
                 <td>
                   {['queued', 'running'].includes(j.status) ? (
                     <button
-                      className={cx(ui.textButton, forms.textButton)}
+                      className={ui.textButton}
                       disabled={act.isPending}
                       onClick={() => act.mutate({ id: j.id, action: 'cancel' })}
                     >
@@ -74,7 +73,7 @@ export function JobsTable({ jobs }: { jobs: Task[] | undefined }) {
                   ) : ['failed', 'cancelled'].includes(j.status) &&
                     j.error_code !== 'RESOURCE_DELETED' ? (
                     <button
-                      className={cx(ui.textButton, forms.textButton)}
+                      className={ui.textButton}
                       disabled={act.isPending}
                       onClick={() => act.mutate({ id: j.id, action: 'retry' })}
                     >

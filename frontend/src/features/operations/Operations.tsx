@@ -11,7 +11,6 @@ import { SettingsForm } from './SettingsForm';
 import type { Config, Status, Task } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './operations.module.css';
 import '../../styles/tables.css';
 
@@ -40,7 +39,7 @@ export function Operations() {
         </div>
       </section>
       {(config.isPending || state.isPending) && (
-        <p className={cx(ui.emptyCopy, forms.emptyCopy)} role="status">
+        <p className={ui.emptyCopy} role="status">
           {t('读取中…')}
         </p>
       )}
@@ -53,9 +52,7 @@ export function Operations() {
       <section className={cx(css.panel, ui.panel)}>
         <h2>{t('备份与恢复')}</h2>
         <p>{t('使用 scripts/backup.py 备份数据，密钥需独立保管。')}</p>
-        <p className={cx(ui.formHint, forms.formHint)}>
-          {t('操作见 README.md。备份时服务会短暂停止。')}
-        </p>
+        <p className={ui.formHint}>{t('操作见 README.md。备份时服务会短暂停止。')}</p>
       </section>
     </div>
   );

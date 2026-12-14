@@ -10,7 +10,6 @@ import { EvidenceView } from './EvidenceViews';
 import type { OnEvidence } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './reports.module.css';
 
 export type EvidenceRecord = {
@@ -86,7 +85,7 @@ export function EvidenceDrawer({
               <EvidenceView record={record} result={result} onEvidence={onEvidence} />
               <details className={css.evidenceTechnical}>
                 <summary>{t('技术详情')}</summary>
-                <p className={cx(ui.formHint, forms.formHint)}>
+                <p className={ui.formHint}>
                   {t('编号')} {record.evidence_id} · {record.tool}
                   {record.result_hash && ` · SHA-256 ${record.result_hash.slice(0, 12)}`}
                 </p>

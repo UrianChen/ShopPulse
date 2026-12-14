@@ -2,7 +2,6 @@ import { t, useLanguage } from '../../lib/i18n';
 import type { Preview } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 
 export function SourcePreview({ data }: { data?: Preview | null }) {
@@ -14,7 +13,7 @@ export function SourcePreview({ data }: { data?: Preview | null }) {
         {t('查看源表预览 ·')}
         {data.row_count} {t('行 · 最多显示前 10 行')}
       </summary>
-      <div className={cx(css.tableScroll, ui.tableScroll, forms.tableScroll)}>
+      <div className={cx(css.tableScroll, ui.tableScroll)}>
         <table>
           <thead>
             <tr>
@@ -36,7 +35,7 @@ export function SourcePreview({ data }: { data?: Preview | null }) {
           </tbody>
         </table>
       </div>
-      <p className={cx(ui.formHint, forms.formHint)}>
+      <p className={ui.formHint}>
         {t('未识别的列在预览中隐藏。原文件仅保存在你的后端，不会发送给模型。')}
       </p>
     </details>

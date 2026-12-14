@@ -7,7 +7,6 @@ import { keys } from '../../lib/queries';
 import type { Config } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './operations.module.css';
 
 export function SettingsForm({ initial }: { initial: Config }) {
@@ -24,7 +23,7 @@ export function SettingsForm({ initial }: { initial: Config }) {
   return (
     <section className={cx(css.panel, ui.panel)}>
       <h2>{t('店铺与保留策略')}</h2>
-      <p className={cx(ui.formHint, forms.formHint)}>
+      <p className={ui.formHint}>
         {t('修订')} {initial.revision}
         {t('。时区和币种作为新导入的默认值；已有数据保持原口径。修改保留时间后先预览清理范围。')}
       </p>
@@ -34,8 +33,8 @@ export function SettingsForm({ initial }: { initial: Config }) {
           save.mutate();
         }}
       >
-        <div className={cx(css.formGrid, ui.formGrid, forms.formGrid)}>
-          <label className={cx(ui.field, forms.field)}>
+        <div className={cx(css.formGrid, ui.formGrid)}>
+          <label className={ui.field}>
             {t('店铺名称')}
             <input
               required
@@ -44,7 +43,7 @@ export function SettingsForm({ initial }: { initial: Config }) {
               onChange={e => setValue({ ...value, name: e.target.value })}
             />
           </label>
-          <label className={cx(ui.field, forms.field)}>
+          <label className={ui.field}>
             {t('店铺时区')}
             <input
               required
@@ -52,7 +51,7 @@ export function SettingsForm({ initial }: { initial: Config }) {
               onChange={e => setValue({ ...value, timezone: e.target.value })}
             />
           </label>
-          <label className={cx(ui.field, forms.field)}>
+          <label className={ui.field}>
             {t('默认币种')}
             <input
               required
@@ -61,7 +60,7 @@ export function SettingsForm({ initial }: { initial: Config }) {
               onChange={e => setValue({ ...value, currency: e.target.value })}
             />
           </label>
-          <label className={cx(ui.field, forms.field)}>
+          <label className={ui.field}>
             {t('原文件保留天数（0 为不清理）')}
             <input
               type="number"
@@ -72,7 +71,7 @@ export function SettingsForm({ initial }: { initial: Config }) {
               onChange={e => setValue({ ...value, raw_retention_days: Number(e.target.value) })}
             />
           </label>
-          <label className={cx(ui.field, forms.field)}>
+          <label className={ui.field}>
             {t('新导出保留天数')}
             <input
               type="number"

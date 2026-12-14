@@ -11,7 +11,6 @@ import { allActions } from './constants';
 import type { ActionItem } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './automation.module.css';
 
 export function Actions() {
@@ -30,11 +29,11 @@ export function Actions() {
             <ClipboardCheck size={19} />
             {t('建议跟进')}
           </h2>
-          <p className={cx(ui.formHint, forms.formHint)}>
+          <p className={ui.formHint}>
             {t('报告中的建议会成为行动项；之后的报告会用验证指标检查是否改善。')}
           </p>
         </div>
-        <label className={cx(css.field, ui.field, forms.field, css.compact)}>
+        <label className={cx(css.field, ui.field, css.compact)}>
           {t('状态')}
           <select value={status} onChange={e => setStatus(e.target.value)}>
             <option value="open">{t('待处理')}</option>
@@ -46,7 +45,7 @@ export function Actions() {
       </div>
       <ErrorNotice error={actions.error} />
       {actions.data?.items.length === 0 && (
-        <p className={cx(ui.emptyCopy, forms.emptyCopy)}>{t('没有符合条件的行动项。')}</p>
+        <p className={ui.emptyCopy}>{t('没有符合条件的行动项。')}</p>
       )}
       {!!actions.data?.items.length && (
         <div className={cx(ui.panel, ui.actionList)}>

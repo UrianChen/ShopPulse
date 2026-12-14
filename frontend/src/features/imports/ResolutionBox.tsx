@@ -3,7 +3,6 @@ import type { Summary } from './types';
 import type { DraftForm } from './useDraftForm';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 
 type Props = { summary: Summary; form: DraftForm; busy: boolean; onResolve: () => void };
@@ -17,7 +16,7 @@ export function ResolutionBox({ summary, form, busy, onResolve }: Props) {
       <div className={css.resolutionBox}>
         <h3>{t('确认与排除决策')}</h3>
         {summary.warning_codes.map(code => (
-          <label className={cx(ui.checkField, forms.checkField)} key={code}>
+          <label className={ui.checkField} key={code}>
             <input
               type="checkbox"
               checked={ack.includes(code)}
@@ -29,8 +28,8 @@ export function ResolutionBox({ summary, form, busy, onResolve }: Props) {
             {code}（{summary.issue_counts[code]} {t('处）')}
           </label>
         ))}
-        <div className={cx(ui.formGrid, forms.formGrid)}>
-          <label className={cx(css.field, ui.field, forms.field)}>
+        <div className={ui.formGrid}>
+          <label className={cx(css.field, ui.field)}>
             {t('排除的源表行号')}
             <input
               aria-label={t('排除的源表行号')}
@@ -39,7 +38,7 @@ export function ResolutionBox({ summary, form, busy, onResolve }: Props) {
               onChange={e => form.setExcluded(e.target.value)}
             />
           </label>
-          <label className={cx(css.field, ui.field, forms.field)}>
+          <label className={cx(css.field, ui.field)}>
             {t('决策原因')}
             <input
               aria-label={t('决策原因')}
@@ -50,11 +49,7 @@ export function ResolutionBox({ summary, form, busy, onResolve }: Props) {
             />
           </label>
         </div>
-        <button
-          className={cx(ui.secondary, forms.secondary)}
-          disabled={!form.reason.trim()}
-          onClick={onResolve}
-        >
+        <button className={ui.secondary} disabled={!form.reason.trim()} onClick={onResolve}>
           {t('保存决策并重新校验')}
         </button>
       </div>

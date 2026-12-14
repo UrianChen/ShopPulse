@@ -1,10 +1,10 @@
 .automation {
   display: grid;
-  gap: var(--space-28);
+  gap: var(--space-32);
 }
 .automation-section {
   display: grid;
-  gap: var(--space-14);
+  gap: var(--space-16);
 }
 .automation-section h2 {
   display: flex;
@@ -51,8 +51,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-12);
-  padding: var(--space-14) var(--space-18);
-  border-bottom: 1px solid var(--line, var(--color-line));
+  padding: var(--space-16) var(--space-20);
+  border-bottom: 1px solid var(--separator);
 }
 .action-row:last-child {
   border-bottom: 0;

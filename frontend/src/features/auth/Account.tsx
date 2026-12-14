@@ -5,7 +5,6 @@ import { api } from '../../lib/api';
 import { t, useLanguage } from '../../lib/i18n';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './auth.module.css';
 import { useMe } from './useMe';
 
@@ -41,14 +40,14 @@ export function Account() {
       </section>
       <section className={cx(ui.panel, css.narrow)}>
         <h2>{t('修改密码')}</h2>
-        <p className={cx(ui.formHint, forms.formHint)}>{t('修改后，其他浏览器上的登录会失效。')}</p>
+        <p className={ui.formHint}>{t('修改后，其他浏览器上的登录会失效。')}</p>
         <form
           onSubmit={e => {
             e.preventDefault();
             if (!mismatch) change.mutate();
           }}
         >
-          <label className={cx(ui.field, forms.field)}>
+          <label className={ui.field}>
             {t('当前密码')}
             <input
               required
@@ -58,7 +57,7 @@ export function Account() {
               onChange={e => setCurrent(e.target.value)}
             />
           </label>
-          <label className={cx(ui.field, forms.field)}>
+          <label className={ui.field}>
             {t('新密码（8–128 个字符）')}
             <input
               required
@@ -70,7 +69,7 @@ export function Account() {
               onChange={e => setNext(e.target.value)}
             />
           </label>
-          <label className={cx(ui.field, forms.field)}>
+          <label className={ui.field}>
             {t('再次输入新密码')}
             <input
               required

@@ -58,7 +58,7 @@ export function Trend({ result }: { result: Result }) {
             const n = min + range * f;
             return (
               <g key={f}>
-                <line x1="65" x2="705" y1={y(n)} y2={y(n)} stroke="#e8eee8" strokeDasharray="4 4" />
+                <line x1="65" x2="705" y1={y(n)} y2={y(n)} className={css.gridLine} />
                 <text x="55" y={y(n) + 4} textAnchor="end" className={css.axisLabel}>
                   {new Intl.NumberFormat(locale(), {
                     notation: 'compact',
@@ -68,7 +68,7 @@ export function Trend({ result }: { result: Result }) {
               </g>
             );
           })}
-          <path d={path} stroke="#426c4e" strokeWidth="2.5" fill="none" />
+          <path d={path} className={css.trendLine} />
           {nums.map((n, i) =>
             n === null ? null : (
               <circle
@@ -76,7 +76,7 @@ export function Trend({ result }: { result: Result }) {
                 cx={x(i)}
                 cy={y(n)}
                 r={hover === i ? 5 : 3}
-                fill="#648d54"
+                className={css.trendPoint}
                 tabIndex={0}
                 onMouseEnter={() => setHover(i)}
                 onFocus={() => setHover(i)}

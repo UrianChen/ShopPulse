@@ -4,7 +4,6 @@ import { CheckCircle2 } from 'lucide-react';
 import type { Draft } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 
 export function PublishedCard({ draft, onBack }: { draft: Draft; onBack: () => void }) {
@@ -22,10 +21,7 @@ export function PublishedCard({ draft, onBack }: { draft: Draft; onBack: () => v
         {t('查看数据版本')}
       </button>
       {draft.kind === 'orders' && (
-        <Link
-          className={cx(ui.secondary, forms.secondary)}
-          to={`/dashboard?dataset=${draft.published_id}`}
-        >
+        <Link className={ui.secondary} to={`/dashboard?dataset=${draft.published_id}`}>
           {t('打开经营看板')}
         </Link>
       )}

@@ -8,7 +8,6 @@ import type { Issue, Summary } from './types';
 import type { DraftForm } from './useDraftForm';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 
 type Props = {
@@ -53,7 +52,7 @@ export function QualitySection(props: Props) {
           <span>{t('待确认警告')}</span>
         </div>
       </div>
-      <p className={cx(ui.formHint, forms.formHint)}>
+      <p className={ui.formHint}>
         {t('已排除')}
         {summary.excluded_rows} {t('行 · 未支付')}
         {summary.unpaid_rows} {t('行 · 成本匹配')}

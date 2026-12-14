@@ -15,7 +15,6 @@ import { VersionList } from './VersionList';
 import type { CostVersionDetail, Draft, OrderVersionDetail, Version } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 import '../../styles/tables.css';
 
@@ -85,7 +84,7 @@ export function DataCenter() {
         />
       )}
       {(imports.isPending || versionsPending) && (
-        <p className={cx(ui.emptyCopy, forms.emptyCopy)} role="status">
+        <p className={ui.emptyCopy} role="status">
           {t('读取中…')}
         </p>
       )}

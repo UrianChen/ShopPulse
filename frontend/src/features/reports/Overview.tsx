@@ -6,7 +6,6 @@ import { qualityNames, ruleNames } from './labels';
 import type { Content, OnEvidence } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './reports.module.css';
 
 /** Summary, metric cards, charts and the product table of a report. */
@@ -50,8 +49,8 @@ export function Overview({ content: c, onEvidence }: { content: Content; onEvide
       </div>
       <section className={cx(css.panel, ui.panel)}>
         <h2>{t('商品表现')}</h2>
-        <p className={cx(ui.formHint, forms.formHint)}>{t('净销售额前 10 名')}</p>
-        <div className={cx(ui.tableScroll, forms.tableScroll)}>
+        <p className={ui.formHint}>{t('净销售额前 10 名')}</p>
+        <div className={ui.tableScroll}>
           <table>
             <thead>
               <tr>
@@ -107,9 +106,7 @@ export function Anomalies({ content: c }: { content: Content }) {
           </div>
         ))
       ) : (
-        <p className={cx(ui.formHint, forms.formHint)}>
-          {t('未触发异常规则；请同时关注数据限制。')}
-        </p>
+        <p className={ui.formHint}>{t('未触发异常规则；请同时关注数据限制。')}</p>
       )}
       <div className={css.ruleChecks}>
         {c.anomalies.checks.map(check => (

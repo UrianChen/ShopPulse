@@ -13,7 +13,6 @@ import { followupReasons, metricNames, signedPercent } from './labels';
 import type { Followup, MerchantNote } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './reports.module.css';
 
 /** Earlier recommendations measured with their verification metric. */
@@ -24,10 +23,10 @@ export function ActionFollowups({ items, result }: { items: Followup[]; result: 
   return (
     <section className={cx(css.panel, ui.panel)}>
       <h2>{t('上期建议跟进')}</h2>
-      <p className={cx(ui.formHint, forms.formHint)}>
+      <p className={ui.formHint}>
         {t('用每条建议的验证指标，对比提出建议的报告与本期的数值。改善不代表因果。')}
       </p>
-      <div className={cx(ui.tableScroll, forms.tableScroll)}>
+      <div className={ui.tableScroll}>
         <table className={css.followupTable}>
           <thead>
             <tr>
@@ -104,7 +103,7 @@ export function ReportActions({ reportId }: { reportId: string }) {
   return (
     <section className={cx(css.panel, ui.panel)}>
       <h2>{t('行动项')}</h2>
-      <p className={cx(ui.formHint, forms.formHint)}>
+      <p className={ui.formHint}>
         {t('标记处理状态；之后的报告会按验证指标检查效果。全部行动项见')}
         <Link to="/automation">{t('自动化')}</Link>
         {t('。')}

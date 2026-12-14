@@ -12,7 +12,6 @@ import { errorText, modes, states, suggestedLink } from './labels';
 import type { Message, OnEvidence } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './reports.module.css';
 
 type Answer = NonNullable<Message['answer']>;
@@ -31,7 +30,7 @@ function AnswerView({
   useLanguage();
   return (
     <>
-      <p className={cx(ui.formHint, forms.formHint)}>
+      <p className={ui.formHint}>
         {t(modes[answer.generation_mode])}
         {answer.error_code && (
           <>
@@ -46,7 +45,7 @@ function AnswerView({
           {answer.options.map(option => (
             <button
               type="button"
-              className={cx(ui.secondary, forms.secondary)}
+              className={ui.secondary}
               key={option}
               onClick={() => onOption(option)}
             >
@@ -64,10 +63,7 @@ function AnswerView({
         />
       )}
       {answer.new_analysis_required && (
-        <Link
-          className={cx(ui.textButton, forms.textButton)}
-          to={suggestedLink(reportId, answer.suggested_query)}
-        >
+        <Link className={ui.textButton} to={suggestedLink(reportId, answer.suggested_query)}>
           {t(answer.suggested_query ? '按建议范围创建新分析' : '选择范围并创建新分析')}
         </Link>
       )}
@@ -122,9 +118,7 @@ export function Questions({
   return (
     <section className={cx(css.panel, ui.panel, css.reportQuestions)}>
       <h2>{t('追问报告')}</h2>
-      <p className={cx(ui.formHint, forms.formHint)}>
-        {t('可追问销售、退款、成本与商品；更换周期请新建报告。')}
-      </p>
+      <p className={ui.formHint}>{t('可追问销售、退款、成本与商品；更换周期请新建报告。')}</p>
       {limited && (
         <p className={cx(ui.reportWarning, 'report-warning')}>
           {t(
@@ -138,7 +132,7 @@ export function Questions({
           send.mutate();
         }}
       >
-        <label className={cx(ui.field, forms.field)}>
+        <label className={ui.field}>
           {t('你的问题')}
           <textarea
             required
@@ -159,9 +153,7 @@ export function Questions({
         {messages.data?.items.map(m => (
           <article key={m.id}>
             <h3>{m.question}</h3>
-            <span className={cx(ui.importState, forms.importState, 'import-state')}>
-              {t(states[m.status])}
-            </span>
+            <span className={cx(ui.importState, 'import-state')}>{t(states[m.status])}</span>
             {m.answer && (
               <AnswerView
                 reportId={reportId}
@@ -179,16 +171,16 @@ export function Questions({
         ))}
       </div>
       {messages.data && messages.data.total > 20 && (
-        <div className={cx(ui.pagination, forms.pagination)}>
+        <div className={ui.pagination}>
           <button
-            className={cx(ui.secondary, forms.secondary)}
+            className={ui.secondary}
             disabled={!offset}
             onClick={() => setOffset(offset - 20)}
           >
             {t('较新追问')}
           </button>
           <button
-            className={cx(ui.secondary, forms.secondary)}
+            className={ui.secondary}
             disabled={offset + 20 >= messages.data.total}
             onClick={() => setOffset(offset + 20)}
           >

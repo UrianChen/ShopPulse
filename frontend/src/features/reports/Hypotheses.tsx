@@ -7,7 +7,6 @@ import { directions, hypothesisReasons, hypothesisStates, metricNames } from './
 import type { Content, History, HistoryWindow, OnEvidence, Recheck } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './reports.module.css';
 
 export function StateBadge({ state }: { state: string }) {
@@ -26,7 +25,7 @@ export function Hypotheses({
   return (
     <section className={cx(css.panel, ui.panel)}>
       <h2>{t('假设检验')}</h2>
-      <p className={cx(ui.formHint, forms.formHint)}>
+      <p className={ui.formHint}>
         {t('每条假设都由系统用数据核对后判定；“数据支持”只表示数据与假设一致，不证明因果。')}
       </p>
       <ul className={cx(css.hypothesisList, 'hypothesis-list')}>
@@ -72,10 +71,8 @@ export function Rechecks({ items, onEvidence }: { items: Recheck[]; onEvidence: 
   return (
     <section className={cx(css.panel, ui.panel)}>
       <h2>{t('上期结论复核')}</h2>
-      <p className={cx(ui.formHint, forms.formHint)}>
-        {t('用相同的检验条件在本期数据上重新判定上一份报告的假设。')}
-      </p>
-      <div className={cx(ui.tableScroll, forms.tableScroll)}>
+      <p className={ui.formHint}>{t('用相同的检验条件在本期数据上重新判定上一份报告的假设。')}</p>
+      <div className={ui.tableScroll}>
         <table className={css.followupTable}>
           <thead>
             <tr>
@@ -115,7 +112,7 @@ const HISTORY_KEYS = ['net_sales', 'paid_orders', 'aov', 'refund_amount_rate'];
 export function HistoryTable({ windows, result }: { windows: HistoryWindow[]; result: Result }) {
   useLanguage();
   return (
-    <div className={cx(ui.tableScroll, forms.tableScroll)}>
+    <div className={ui.tableScroll}>
       <table>
         <thead>
           <tr>

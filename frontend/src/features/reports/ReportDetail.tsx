@@ -19,7 +19,6 @@ import { RunLog } from './RunLog';
 import type { Content, OnEvidence, Report, Run } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './reports.module.css';
 
 function Body({
@@ -39,7 +38,7 @@ function Body({
       <Anomalies content={c} />
       <section className={cx(css.panel, ui.panel)}>
         <h2>{t('经营观察与行动建议')}</h2>
-        <p className={cx(ui.formHint, forms.formHint)}>{t('原因是待验证假设，建议需人工判断。')}</p>
+        <p className={ui.formHint}>{t('原因是待验证假设，建议需人工判断。')}</p>
         <Advice findings={c.findings} recommendations={c.recommendations} onEvidence={onEvidence} />
       </section>
       {(!!c.hypotheses?.length || !!c.ruled_out?.length) && (
@@ -104,7 +103,7 @@ export function ReportDetail() {
   const c = r?.content;
   return (
     <div className={css.reports}>
-      <Link className={cx(ui.backLink, forms.backLink)} to="/reports">
+      <Link className={ui.backLink} to="/reports">
         <ArrowLeft size={15} />
         {t('返回周报中心')}
       </Link>
@@ -120,7 +119,7 @@ export function ReportDetail() {
                 {r.dataset_id.slice(0, 8)}
               </p>
             </div>
-            <Link className={cx(ui.secondary, forms.secondary)} to={`/reports/new?parent=${r.id}`}>
+            <Link className={ui.secondary} to={`/reports/new?parent=${r.id}`}>
               {t('创建新修订')}
             </Link>
           </section>

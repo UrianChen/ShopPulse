@@ -7,7 +7,6 @@ import { comparisonOf, defaults, inputEnd } from './query';
 import type { Query } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './dashboard.module.css';
 
 type Props = {
@@ -60,7 +59,7 @@ export function FilterForm({
         <span></span>
       </div>
       <div className={css.filterGrid}>
-        <label className={cx(css.field, ui.field, forms.field, css.versionSelect)}>
+        <label className={cx(css.field, ui.field, css.versionSelect)}>
           {t('数据版本')}
           <select
             aria-label={t('数据版本')}
@@ -81,7 +80,7 @@ export function FilterForm({
             ))}
           </select>
         </label>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('开始日期')}
           <input
             aria-label={t('开始日期')}
@@ -93,7 +92,7 @@ export function FilterForm({
             onChange={e => update('start', e.target.value)}
           />
         </label>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('结束日期（含当日）')}
           <input
             aria-label={t('结束日期（含当日）')}
@@ -105,7 +104,7 @@ export function FilterForm({
             onChange={e => update('end_exclusive', e.target.value ? day(e.target.value, 1) : '')}
           />
         </label>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('比较周期')}
           <select
             aria-label={t('比较周期')}
@@ -117,7 +116,7 @@ export function FilterForm({
             <option value="none">{t('不比较')}</option>
           </select>
         </label>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('趋势粒度')}
           <select
             aria-label={t('趋势粒度')}
@@ -130,7 +129,7 @@ export function FilterForm({
         </label>
         {draft.comparison === 'custom' && (
           <>
-            <label className={cx(css.field, ui.field, forms.field)}>
+            <label className={cx(css.field, ui.field)}>
               {t('比较开始')}
               <input
                 aria-label={t('比较开始')}
@@ -140,7 +139,7 @@ export function FilterForm({
                 onChange={e => update('compare_start', e.target.value)}
               />
             </label>
-            <label className={cx(css.field, ui.field, forms.field)}>
+            <label className={cx(css.field, ui.field)}>
               {t('比较结束（含当日）')}
               <input
                 aria-label={t('比较结束（含当日）')}
@@ -156,7 +155,7 @@ export function FilterForm({
         )}
       </div>
       <div className={css.skuControls}>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('SKU 筛选')}
           <div className={css.skuInput}>
             <input

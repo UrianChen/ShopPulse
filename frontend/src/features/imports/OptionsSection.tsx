@@ -4,7 +4,6 @@ import { OrderOptions } from './OrderOptions';
 import type { Config, Options, Version } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 
 type Props = {
@@ -37,8 +36,8 @@ export function OptionsSection(props: Props) {
         <ShieldCheck size={20} />
       </div>
       <fieldset disabled={busy || locked}>
-        <div className={cx(ui.formGrid, forms.formGrid)}>
-          <label className={cx(css.field, ui.field, forms.field)}>
+        <div className={ui.formGrid}>
+          <label className={cx(css.field, ui.field)}>
             {t('时区')}
             <input
               aria-label={t('时区')}
@@ -46,7 +45,7 @@ export function OptionsSection(props: Props) {
               onChange={e => option('timezone', e.target.value)}
             />
           </label>
-          <label className={cx(css.field, ui.field, forms.field)}>
+          <label className={cx(css.field, ui.field)}>
             {t('币种')}
             <input
               aria-label={t('币种')}
@@ -55,7 +54,7 @@ export function OptionsSection(props: Props) {
               onChange={e => option('currency', e.target.value.toUpperCase())}
             />
           </label>
-          <label className={cx(css.field, ui.field, forms.field)}>
+          <label className={cx(css.field, ui.field)}>
             {t('币种小数位')}
             <input
               aria-label={t('币种小数位')}
@@ -66,7 +65,7 @@ export function OptionsSection(props: Props) {
               onChange={e => option('currency_exponent', Number(e.target.value))}
             />
           </label>
-          <label className={cx(css.field, ui.field, forms.field)}>
+          <label className={cx(css.field, ui.field)}>
             {t('十进制符号')}
             <select
               value={o.decimal_separator}
@@ -88,13 +87,13 @@ export function OptionsSection(props: Props) {
           />
         ) : (
           <>
-            <p className={cx(ui.formHint, forms.formHint)}>
+            <p className={ui.formHint}>
               {t(
                 '单位成本以主货币单位输入，最多 6 位小数；按照订单支付时间匹配。同 SKU 生效区间不可重叠。',
               )}
             </p>
-            <div className={cx(ui.formGrid, forms.formGrid)}>
-              <label className={cx(css.field, ui.field, forms.field)}>
+            <div className={ui.formGrid}>
+              <label className={cx(css.field, ui.field)}>
                 {t('静态成本生效起点')}
                 <input
                   aria-label={t('静态成本生效起点')}
@@ -103,7 +102,7 @@ export function OptionsSection(props: Props) {
                   onChange={e => option('cost_effective_from', e.target.value)}
                 />
               </label>
-              <label className={cx(css.field, ui.field, forms.field)}>
+              <label className={cx(css.field, ui.field)}>
                 {t('静态成本失效终点')}
                 <input
                   placeholder={t('空值表示持续有效')}
@@ -114,7 +113,7 @@ export function OptionsSection(props: Props) {
             </div>
           </>
         )}
-        <label className={cx(ui.checkField, forms.checkField)}>
+        <label className={ui.checkField}>
           <input
             type="checkbox"
             checked={o.semantics_confirmed}

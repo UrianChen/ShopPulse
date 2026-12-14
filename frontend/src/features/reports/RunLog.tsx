@@ -5,7 +5,6 @@ import { errorText, states, stepText } from './labels';
 import type { Run, Step } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './reports.module.css';
 
 export const ACTIVE_RUN = ['computing', 'analyzing'];
@@ -52,9 +51,7 @@ export function RunLog({
   return (
     <section className={cx(css.panel, ui.panel, css.reportRun)}>
       <h2>{t('运行记录')}</h2>
-      <p className={cx(ui.formHint, forms.formHint)}>
-        {t('技术记录：AI 分析的每一步，供排查问题时查看。')}
-      </p>
+      <p className={ui.formHint}>{t('技术记录：AI 分析的每一步，供排查问题时查看。')}</p>
       <ErrorNotice error={error} />
       {runs?.map(run => {
         const active = run.id === activeRun?.id;
@@ -72,9 +69,7 @@ export function RunLog({
                 </li>
               ))}
             </ol>
-            {run.trace_id && (
-              <p className={cx(ui.formHint, forms.formHint)}>Trace {run.trace_id}</p>
-            )}
+            {run.trace_id && <p className={ui.formHint}>Trace {run.trace_id}</p>}
             <pre>{JSON.stringify(run.usage, null, 2)}</pre>
           </details>
         );

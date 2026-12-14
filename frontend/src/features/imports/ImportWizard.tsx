@@ -16,7 +16,6 @@ import { mappingText, useDraftForm } from './useDraftForm';
 import { useImportActions } from './useImportActions';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 
 const WORKING = ['validating', 'publishing'];
@@ -75,7 +74,7 @@ export function ImportWizard({ id, onBack }: { id: string; onBack: () => void })
     form.statusMapping !== mappingText(current.config.options.status_mapping);
   return (
     <div className={css.importWizard}>
-      <button className={cx(ui.backLink, forms.backLink)} onClick={onBack}>
+      <button className={ui.backLink} onClick={onBack}>
         <ArrowLeft size={15} />
         {t('返回数据中心')}
       </button>

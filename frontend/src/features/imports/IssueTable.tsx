@@ -3,7 +3,6 @@ import type { Paged } from '../../lib/types';
 import type { Issue } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 
 const PAGE = 100;
@@ -16,7 +15,7 @@ export function IssueTable({ issues, offset, onOffset }: Props) {
   return (
     <>
       {!!issues?.items.length && (
-        <div className={cx(css.tableScroll, ui.tableScroll, forms.tableScroll)}>
+        <div className={cx(css.tableScroll, ui.tableScroll)}>
           <table>
             <thead>
               <tr>
@@ -46,9 +45,9 @@ export function IssueTable({ issues, offset, onOffset }: Props) {
         </div>
       )}
       {issues && issues.total > PAGE && (
-        <div className={cx(ui.pagination, forms.pagination)}>
+        <div className={ui.pagination}>
           <button
-            className={cx(ui.secondary, forms.secondary)}
+            className={ui.secondary}
             disabled={offset === 0}
             onClick={() => onOffset(offset - PAGE)}
           >
@@ -58,7 +57,7 @@ export function IssueTable({ issues, offset, onOffset }: Props) {
             {offset + 1}–{Math.min(offset + PAGE, issues.total)} / {issues.total}
           </span>
           <button
-            className={cx(ui.secondary, forms.secondary)}
+            className={ui.secondary}
             disabled={offset + PAGE >= issues.total}
             onClick={() => onOffset(offset + PAGE)}
           >

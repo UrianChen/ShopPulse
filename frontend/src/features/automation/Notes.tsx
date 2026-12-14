@@ -11,7 +11,6 @@ import { noteKinds } from './constants';
 import type { Note } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './automation.module.css';
 
 export function Notes() {
@@ -63,7 +62,7 @@ export function Notes() {
             <NotebookPen size={19} />
             {t('商家备注')}
           </h2>
-          <p className={cx(ui.formHint, forms.formHint)}>
+          <p className={ui.formHint}>
             {t(
               '记录促销、节假日、缺货或调价。覆盖报告周期的备注会作为分析背景，模型可在假设中引用。',
             )}
@@ -72,8 +71,8 @@ export function Notes() {
       </div>
       <form className={cx(ui.panel, css.automationForm)} onSubmit={save}>
         <fieldset disabled={pending}>
-          <div className={cx(css.formGrid, ui.formGrid, forms.formGrid, css.four)}>
-            <label className={cx(css.field, ui.field, forms.field)}>
+          <div className={cx(css.formGrid, ui.formGrid, css.four)}>
+            <label className={cx(css.field, ui.field)}>
               {t('开始日期')}
               <input
                 type="date"
@@ -82,7 +81,7 @@ export function Notes() {
                 onChange={e => setForm({ ...form, start: e.target.value })}
               />
             </label>
-            <label className={cx(css.field, ui.field, forms.field)}>
+            <label className={cx(css.field, ui.field)}>
               {t('结束日期（含当日）')}
               <input
                 type="date"
@@ -92,7 +91,7 @@ export function Notes() {
                 onChange={e => setForm({ ...form, last: e.target.value })}
               />
             </label>
-            <label className={cx(css.field, ui.field, forms.field)}>
+            <label className={cx(css.field, ui.field)}>
               {t('类型')}
               <select value={form.kind} onChange={e => setForm({ ...form, kind: e.target.value })}>
                 {Object.entries(noteKinds).map(([key, label]) => (
@@ -102,7 +101,7 @@ export function Notes() {
                 ))}
               </select>
             </label>
-            <label className={cx(css.field, ui.field, forms.field)}>
+            <label className={cx(css.field, ui.field)}>
               {t('内容')}
               <input
                 required
@@ -114,7 +113,7 @@ export function Notes() {
             </label>
           </div>
           <ErrorNotice error={error ?? notes.error} />
-          <div className={cx(ui.formActions, forms.formActions)}>
+          <div className={ui.formActions}>
             <button className={ui.primary}>{t('添加备注')}</button>
           </div>
         </fieldset>
@@ -128,7 +127,7 @@ export function Notes() {
             </span>
             <span>{note.text}</span>
             <button
-              className={cx(ui.textButton, forms.textButton)}
+              className={ui.textButton}
               onClick={() => void remove(note)}
               aria-label={t('删除备注')}
             >
@@ -137,9 +136,7 @@ export function Notes() {
           </li>
         ))}
       </ul>
-      {notes.data?.length === 0 && (
-        <p className={cx(ui.emptyCopy, forms.emptyCopy)}>{t('还没有备注。')}</p>
-      )}
+      {notes.data?.length === 0 && <p className={ui.emptyCopy}>{t('还没有备注。')}</p>}
     </section>
   );
 }

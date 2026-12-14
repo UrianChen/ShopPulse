@@ -12,7 +12,6 @@ import { DONE, modes, states } from './labels';
 import type { ReportSummary } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './reports.module.css';
 
 export function ReportList() {
@@ -77,9 +76,9 @@ export function ReportList() {
         </section>
       )}
       {list.data && list.data.total > 20 && (
-        <div className={cx(ui.pagination, forms.pagination)}>
+        <div className={ui.pagination}>
           <button
-            className={cx(ui.secondary, forms.secondary)}
+            className={ui.secondary}
             disabled={!offset}
             onClick={() => setOffset(offset - 20)}
           >
@@ -90,7 +89,7 @@ export function ReportList() {
             {list.data.total} {t('份报告')}
           </span>
           <button
-            className={cx(ui.secondary, forms.secondary)}
+            className={ui.secondary}
             disabled={offset + 20 >= list.data.total}
             onClick={() => setOffset(offset + 20)}
           >

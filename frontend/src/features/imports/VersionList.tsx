@@ -3,7 +3,6 @@ import { Database } from 'lucide-react';
 import type { Version } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 
 type Props = {
@@ -36,16 +35,13 @@ export function VersionList({ title, versions, pending, onOpen }: Props) {
               {v.snapshot.config.options.currency} · {v.id.slice(0, 8)}
             </p>
           </div>
-          <button
-            className={cx(css.textButton, ui.textButton, forms.textButton)}
-            onClick={() => onOpen(v.id)}
-          >
+          <button className={cx(css.textButton, ui.textButton)} onClick={() => onOpen(v.id)}>
             {t('查看')}
           </button>
         </div>
       ))}
       {!pending && !versions.length && (
-        <p className={cx(ui.emptyCopy, forms.emptyCopy)}>{t('暂无版本，通过校验后即可发布。')}</p>
+        <p className={ui.emptyCopy}>{t('暂无版本，通过校验后即可发布。')}</p>
       )}
     </section>
   );

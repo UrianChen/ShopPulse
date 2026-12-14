@@ -2,7 +2,7 @@
   min-height: 100vh;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(480px, 40%);
-  background: var(--color-page);
+  background: var(--bg-grouped);
 }
 .login-intro {
   display: flex;
@@ -10,27 +10,26 @@
   justify-content: center;
   gap: var(--space-24);
   padding: 64px clamp(var(--space-40), 7vw, 120px);
-  background: var(--color-sage-94-2);
-  border-right: 1px solid var(--color-sage-90-2);
+  background: var(--bg-cell);
 }
 .intro-brand {
   padding: 0;
 }
 .login-intro h2 {
-  font-size: 44px;
-  font-weight: 550;
-  line-height: 1.25;
-  letter-spacing: -1.6px;
+  font-size: var(--text-large-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 .intro-lead {
   max-width: 520px;
-  font-size: 17px;
-  line-height: 1.7;
-  color: var(--color-green-45-2);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: var(--label-2);
 }
 .intro-points {
   display: grid;
-  gap: var(--space-18);
+  gap: var(--space-20);
   max-width: 520px;
   margin-top: var(--space-12);
   padding: 0;
@@ -39,15 +38,15 @@
 .intro-points li {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-14);
-  color: var(--color-green-45-2);
-  font-size: 14px;
+  gap: var(--space-16);
+  color: var(--label-2);
+  font-size: var(--text-subhead);
   line-height: 1.6;
 }
 .intro-points strong {
   display: block;
-  color: var(--color-green-32);
-  font-size: 15px;
+  color: var(--label);
+  font-size: var(--text-subhead);
   font-weight: 600;
 }
 .intro-icon {
@@ -56,9 +55,9 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: var(--radius-10);
-  background: var(--color-surface);
-  color: var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  color: var(--accent-text);
 }
 .login-side {
   display: grid;
@@ -67,7 +66,7 @@
 .login-top {
   display: flex;
   justify-content: flex-end;
-  padding: var(--space-22) var(--space-36);
+  padding: var(--space-24) var(--space-32);
 }
 .login-card {
   align-self: center;
@@ -75,12 +74,10 @@
   width: min(400px, calc(100vw - 32px));
   margin-bottom: 8vh;
   display: grid;
-  gap: var(--space-18);
+  gap: var(--space-20);
   padding: var(--space-32);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-10);
-  box-shadow: var(--shadow-card);
+  background: var(--bg-cell);
+  border-radius: var(--radius-lg);
 }
 .card-brand {
   display: none;
@@ -97,12 +94,12 @@
   }
 }
 .login-card h1 {
-  font-size: 24px;
-  font-weight: 650;
+  font-size: var(--text-title-2);
+  font-weight: 700;
 }
 .login-card form {
   display: grid;
-  gap: var(--space-14);
+  gap: var(--space-16);
 }
 .login-card button[type='submit'] {
   width: 100%;
@@ -118,7 +115,7 @@
 .row-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-10);
+  gap: var(--space-12);
   align-items: center;
 }
 .row-actions input {
@@ -127,26 +124,26 @@
 .role-badge {
   display: inline-block;
   padding: var(--space-2) var(--space-8);
-  border-radius: var(--radius-5);
-  background: var(--color-sage-92);
-  color: var(--color-green-32);
-  font-size: 12px;
+  border-radius: var(--radius-xs);
+  background: var(--fill-2);
+  color: var(--label-2);
+  font-size: var(--text-caption);
   font-weight: 600;
 }
 .inactive {
-  color: var(--color-muted);
+  color: var(--label-2);
 }
 .page {
   display: grid;
-  gap: var(--space-22);
+  gap: var(--space-24);
 }
 .page h2 {
-  font-size: 20px;
-  margin-bottom: var(--space-15);
+  font-size: var(--text-title-3);
+  margin-bottom: var(--space-16);
 }
 .page form > button {
-  margin-top: var(--space-18);
+  margin-top: var(--space-20);
 }
-.page .form-grid {
-  margin-bottom: var(--space-6);
+.login-card form label {
+  margin: 0;
 }

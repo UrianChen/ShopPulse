@@ -7,7 +7,6 @@ import { keys } from '../../lib/queries';
 import type { UserAccount } from '../../lib/types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './auth.module.css';
 import { useMe } from './useMe';
 import '../../styles/tables.css';
@@ -61,8 +60,8 @@ export function Users() {
             create.mutate();
           }}
         >
-          <div className={cx(ui.formGrid, forms.formGrid)}>
-            <label className={cx(ui.field, forms.field)}>
+          <div className={ui.formGrid}>
+            <label className={ui.field}>
               {t('用户名')}
               <input
                 required
@@ -72,7 +71,7 @@ export function Users() {
                 onChange={e => setForm({ ...form, username: e.target.value })}
               />
             </label>
-            <label className={cx(ui.field, forms.field)}>
+            <label className={ui.field}>
               {t('初始密码（8–128 个字符）')}
               <input
                 required
@@ -84,7 +83,7 @@ export function Users() {
                 onChange={e => setForm({ ...form, password: e.target.value })}
               />
             </label>
-            <label className={cx(ui.field, forms.field)}>
+            <label className={ui.field}>
               {t('角色')}
               <select
                 value={form.role}
@@ -104,12 +103,7 @@ export function Users() {
       <section className={ui.panel}>
         <h2>{t('全部用户')}</h2>
         <ErrorNotice error={users.error ?? update.error} />
-        <div
-          className={cx(ui.tableScroll, forms.tableScroll)}
-          role="region"
-          aria-label={t('全部用户')}
-          tabIndex={0}
-        >
+        <div className={ui.tableScroll} role="region" aria-label={t('全部用户')} tabIndex={0}>
           <table className={css.usersTable}>
             <thead>
               <tr>
@@ -136,9 +130,7 @@ export function Users() {
                     <td>{new Date(user.created_at).toLocaleDateString(locale())}</td>
                     <td>
                       {self ? (
-                        <span className={cx(ui.formHint, forms.formHint)}>
-                          {t('在“我的账号”修改密码')}
-                        </span>
+                        <span className={ui.formHint}>{t('在“我的账号”修改密码')}</span>
                       ) : resetting === user.id ? (
                         <form
                           className={css.rowActions}
@@ -163,7 +155,7 @@ export function Users() {
                           </button>
                           <button
                             type="button"
-                            className={cx(ui.textButton, forms.textButton)}
+                            className={ui.textButton}
                             onClick={() => setResetting(null)}
                           >
                             {t('取消')}
@@ -172,7 +164,7 @@ export function Users() {
                       ) : (
                         <div className={css.rowActions}>
                           <button
-                            className={cx(ui.textButton, forms.textButton)}
+                            className={ui.textButton}
                             disabled={update.isPending}
                             onClick={() =>
                               update.mutate({
@@ -184,14 +176,14 @@ export function Users() {
                             {user.role === 'admin' ? t('设为普通用户') : t('设为管理员')}
                           </button>
                           <button
-                            className={cx(ui.textButton, forms.textButton)}
+                            className={ui.textButton}
                             disabled={update.isPending}
                             onClick={() => update.mutate({ id: user.id, active: !user.active })}
                           >
                             {user.active ? t('停用') : t('重新启用')}
                           </button>
                           <button
-                            className={cx(ui.textButton, forms.textButton)}
+                            className={ui.textButton}
                             onClick={() => {
                               setNewPassword('');
                               setResetting(user.id);

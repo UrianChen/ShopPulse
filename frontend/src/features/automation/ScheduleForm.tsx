@@ -9,7 +9,6 @@ import { formats, weekdays } from './constants';
 import type { Schedule } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './automation.module.css';
 
 export function ScheduleForm({
@@ -74,8 +73,8 @@ export function ScheduleForm({
     <form className={cx(ui.panel, css.automationForm)} onSubmit={save}>
       <h2>{item ? t('编辑定时周报') : t('新建定时周报')}</h2>
       <fieldset disabled={pending}>
-        <div className={cx(css.formGrid, ui.formGrid, forms.formGrid)}>
-          <label className={cx(css.field, ui.field, forms.field)}>
+        <div className={cx(css.formGrid, ui.formGrid)}>
+          <label className={cx(css.field, ui.field)}>
             {t('任务名称')}
             <input
               required
@@ -84,7 +83,7 @@ export function ScheduleForm({
               onChange={e => change('name', e.target.value)}
             />
           </label>
-          <label className={cx(css.field, ui.field, forms.field)}>
+          <label className={cx(css.field, ui.field)}>
             {t('报告标题')}
             <input
               required
@@ -94,8 +93,8 @@ export function ScheduleForm({
             />
           </label>
         </div>
-        <div className={cx(css.formGrid, ui.formGrid, forms.formGrid)}>
-          <label className={cx(css.field, ui.field, forms.field)}>
+        <div className={cx(css.formGrid, ui.formGrid)}>
+          <label className={cx(css.field, ui.field)}>
             {t('订单数据版本')}
             <select value={form.dataset_id} onChange={e => change('dataset_id', e.target.value)}>
               <option value="">{t('始终使用最新版本')}</option>
@@ -106,7 +105,7 @@ export function ScheduleForm({
               ))}
             </select>
           </label>
-          <label className={cx(css.field, ui.field, forms.field)}>
+          <label className={cx(css.field, ui.field)}>
             {t('分析模型')}
             <select
               value={form.model_config_id}
@@ -121,8 +120,8 @@ export function ScheduleForm({
             </select>
           </label>
         </div>
-        <div className={cx(css.formGrid, ui.formGrid, forms.formGrid, css.four)}>
-          <label className={cx(css.field, ui.field, forms.field)}>
+        <div className={cx(css.formGrid, ui.formGrid, css.four)}>
+          <label className={cx(css.field, ui.field)}>
             {t('分析天数')}
             <input
               type="number"
@@ -133,7 +132,7 @@ export function ScheduleForm({
               onChange={e => change('period_days', Number(e.target.value))}
             />
           </label>
-          <label className={cx(css.field, ui.field, forms.field)}>
+          <label className={cx(css.field, ui.field)}>
             {t('执行日')}
             <select value={form.weekday} onChange={e => change('weekday', Number(e.target.value))}>
               {weekdays.map((name, index) => (
@@ -143,7 +142,7 @@ export function ScheduleForm({
               ))}
             </select>
           </label>
-          <label className={cx(css.field, ui.field, forms.field)}>
+          <label className={cx(css.field, ui.field)}>
             {t('执行时刻')}
             <select value={form.hour} onChange={e => change('hour', Number(e.target.value))}>
               {Array.from({ length: 24 }, (_, hour) => (
@@ -153,7 +152,7 @@ export function ScheduleForm({
               ))}
             </select>
           </label>
-          <label className={cx(css.field, ui.field, forms.field)}>
+          <label className={cx(css.field, ui.field)}>
             {t('报告语言')}
             <select value={form.language} onChange={e => change('language', e.target.value)}>
               <option value="zh">中文</option>
@@ -161,11 +160,11 @@ export function ScheduleForm({
             </select>
           </label>
         </div>
-        <p className={cx(ui.formHint, forms.formHint)}>
+        <p className={ui.formHint}>
           {t('每次以数据覆盖截止日为终点，分析最近若干天并与上一等长周期比较；没有新数据时跳过。')}
         </p>
-        <div className={cx(css.formGrid, ui.formGrid, forms.formGrid)}>
-          <label className={cx(css.field, ui.field, forms.field)}>
+        <div className={cx(css.formGrid, ui.formGrid)}>
+          <label className={cx(css.field, ui.field)}>
             {t('通知地址（Webhook）')}
             <input
               type="url"
@@ -177,7 +176,7 @@ export function ScheduleForm({
               placeholder={item?.has_webhook ? t('已保存地址，留空保留；输入新值替换') : 'https://'}
             />
           </label>
-          <label className={cx(css.field, ui.field, forms.field)}>
+          <label className={cx(css.field, ui.field)}>
             {t('消息格式')}
             <select
               value={form.webhook_format}
@@ -191,11 +190,11 @@ export function ScheduleForm({
             </select>
           </label>
         </div>
-        <p className={cx(ui.formHint, forms.formHint)}>
+        <p className={ui.formHint}>
           {t('地址加密保存且不回显；仅允许公网 HTTPS，内网地址需部署者加入白名单。')}
         </p>
         {item?.has_webhook && (
-          <label className={cx(ui.checkField, forms.checkField)}>
+          <label className={ui.checkField}>
             <input
               type="checkbox"
               checked={clearWebhook}
@@ -207,7 +206,7 @@ export function ScheduleForm({
             {t('清除已保存的通知地址')}
           </label>
         )}
-        <label className={cx(ui.checkField, forms.checkField)}>
+        <label className={ui.checkField}>
           <input
             type="checkbox"
             checked={form.enabled}
@@ -216,12 +215,12 @@ export function ScheduleForm({
           {t('启用')}
         </label>
         <ErrorNotice error={error} />
-        <div className={cx(ui.formActions, forms.formActions)}>
+        <div className={ui.formActions}>
           <button className={ui.primary}>
             {pending && <LoaderCircle size={16} className={ui.spin} />}
             {t('保存')}
           </button>
-          <button type="button" className={cx(ui.secondary, forms.secondary)} onClick={onCancel}>
+          <button type="button" className={ui.secondary} onClick={onCancel}>
             {t('取消')}
           </button>
         </div>

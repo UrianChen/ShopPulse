@@ -12,7 +12,6 @@ import type { DatasetVersion, ModelConfig, ReportInput } from '../../lib/types';
 import type { Report } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './reports.module.css';
 
 type Comparison = NonNullable<ReportInput['query']['comparison']>;
@@ -101,7 +100,7 @@ export function ReportForm({
   }
   return (
     <div className={css.reports}>
-      <Link className={cx(ui.backLink, forms.backLink)} to="/reports">
+      <Link className={ui.backLink} to="/reports">
         <ArrowLeft size={15} />
         {t('返回周报中心')}
       </Link>
@@ -114,7 +113,7 @@ export function ReportForm({
       <section className={cx(css.panel, ui.panel, css.reportForm)}>
         <form onSubmit={submit}>
           <fieldset disabled={create.isPending}>
-            <label className={cx(ui.field, forms.field)}>
+            <label className={ui.field}>
               {t('报告标题')}
               <input
                 required
@@ -123,7 +122,7 @@ export function ReportForm({
                 onChange={e => setTitle(e.target.value)}
               />
             </label>
-            <label className={cx(ui.field, forms.field)}>
+            <label className={ui.field}>
               {t('订单数据版本')}
               <select value={dataset} onChange={e => setDataset(e.target.value)}>
                 {versions.map(v => (
@@ -133,8 +132,8 @@ export function ReportForm({
                 ))}
               </select>
             </label>
-            <div className={cx(css.formGrid, ui.formGrid, forms.formGrid)}>
-              <label className={cx(ui.field, forms.field)}>
+            <div className={cx(css.formGrid, ui.formGrid)}>
+              <label className={ui.field}>
                 {t('本期开始日期')}
                 <input
                   type="date"
@@ -143,7 +142,7 @@ export function ReportForm({
                   onChange={e => setStart(e.target.value)}
                 />
               </label>
-              <label className={cx(ui.field, forms.field)}>
+              <label className={ui.field}>
                 {t('本期结束日期（含当日）')}
                 <input
                   type="date"
@@ -154,7 +153,7 @@ export function ReportForm({
                 />
               </label>
             </div>
-            <label className={cx(ui.field, forms.field)}>
+            <label className={ui.field}>
               {t('比较周期')}
               <select
                 value={comparison}
@@ -166,8 +165,8 @@ export function ReportForm({
               </select>
             </label>
             {comparison === 'custom' && (
-              <div className={cx(css.formGrid, ui.formGrid, forms.formGrid)}>
-                <label className={cx(ui.field, forms.field)}>
+              <div className={cx(css.formGrid, ui.formGrid)}>
+                <label className={ui.field}>
                   {t('比较开始日期')}
                   <input
                     type="date"
@@ -176,7 +175,7 @@ export function ReportForm({
                     onChange={e => setCompareStart(e.target.value)}
                   />
                 </label>
-                <label className={cx(ui.field, forms.field)}>
+                <label className={ui.field}>
                   {t('比较结束日期（含当日）')}
                   <input
                     type="date"
@@ -188,7 +187,7 @@ export function ReportForm({
                 </label>
               </div>
             )}
-            <label className={cx(ui.field, forms.field)}>
+            <label className={ui.field}>
               {t('SKU 范围')}
               <input
                 value={skus}
@@ -196,7 +195,7 @@ export function ReportForm({
                 placeholder={t('留空分析全部商品；多个 SKU 用逗号分隔')}
               />
             </label>
-            <label className={cx(ui.field, forms.field)}>
+            <label className={ui.field}>
               {t('分析模型')}
               <select value={model} onChange={e => setModel(e.target.value)}>
                 <option value="">{t('不使用 AI · 系统摘要')}</option>
@@ -208,7 +207,7 @@ export function ReportForm({
                 ))}
               </select>
             </label>
-            <p className={cx(ui.formHint, forms.formHint)}>
+            <p className={ui.formHint}>
               {t('使用模型可能产生费用，按已授权范围发送数据。')}
               {admin ? <Link to="/settings/models">{t('管理模型')}</Link> : t('模型由管理员配置。')}
             </p>
@@ -219,7 +218,7 @@ export function ReportForm({
                 )}
               </p>
             )}
-            <label className={cx(ui.field, forms.field)}>
+            <label className={ui.field}>
               {t('报告语言')}
               <select
                 value={reportLanguage}
@@ -231,7 +230,7 @@ export function ReportForm({
             </label>
             <details className={css.reportRuleOptions}>
               <summary>{t('异常规则与样本量')}</summary>
-              <label className={cx(ui.field, forms.field)}>
+              <label className={ui.field}>
                 {t('两期最低订单量')}
                 <input
                   type="number"
@@ -249,7 +248,7 @@ export function ReportForm({
               </p>
             </details>
             <ErrorNotice error={create.error} />
-            <div className={cx(ui.formActions, forms.formActions)}>
+            <div className={ui.formActions}>
               <button className={cx(css.primary, ui.primary)}>
                 {create.isPending ? (
                   <LoaderCircle className={ui.spin} size={16} />

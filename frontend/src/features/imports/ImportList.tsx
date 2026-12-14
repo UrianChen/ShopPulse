@@ -4,7 +4,6 @@ import { ImportState } from './ImportState';
 import type { Draft } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './imports.module.css';
 
 type Props = { imports: Draft[] | undefined; pending: boolean; onOpen: (id: string) => void };
@@ -20,7 +19,7 @@ export function ImportList({ imports, pending, onOpen }: Props) {
         </div>
         <FileSpreadsheet size={20} />
       </div>
-      <div className={cx(css.tableScroll, ui.tableScroll, forms.tableScroll)}>
+      <div className={cx(css.tableScroll, ui.tableScroll)}>
         <table>
           <thead>
             <tr>
@@ -42,7 +41,7 @@ export function ImportList({ imports, pending, onOpen }: Props) {
                 <td>{item.summary?.included_rows ?? '—'}</td>
                 <td>
                   <button
-                    className={cx(css.textButton, ui.textButton, forms.textButton)}
+                    className={cx(css.textButton, ui.textButton)}
                     onClick={() => onOpen(item.id)}
                   >
                     {item.status === 'published' ? t('查看记录') : t('继续处理')}
@@ -53,9 +52,7 @@ export function ImportList({ imports, pending, onOpen }: Props) {
           </tbody>
         </table>
       </div>
-      {!pending && !imports?.length && (
-        <p className={cx(ui.emptyCopy, forms.emptyCopy)}>{t('暂无导入记录')}</p>
-      )}
+      {!pending && !imports?.length && <p className={ui.emptyCopy}>{t('暂无导入记录')}</p>}
     </section>
   );
 }

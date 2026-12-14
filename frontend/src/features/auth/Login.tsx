@@ -8,7 +8,6 @@ import { t, useLanguage } from '../../lib/i18n';
 import type { CurrentUser } from '../../lib/types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import shell from '../../App.module.css';
 import css from './auth.module.css';
 import { switchUser } from './useMe';
@@ -84,7 +83,7 @@ export function Login() {
               login.mutate();
             }}
           >
-            <label className={cx(ui.field, forms.field)}>
+            <label className={ui.field}>
               {t('用户名')}
               <input
                 required
@@ -94,7 +93,7 @@ export function Login() {
                 onChange={e => setUsername(e.target.value)}
               />
             </label>
-            <label className={cx(ui.field, forms.field)}>
+            <label className={ui.field}>
               {t('密码')}
               <input
                 required
@@ -110,9 +109,7 @@ export function Login() {
               {login.isPending ? t('登录中…') : t('登录')}
             </button>
           </form>
-          <p className={cx(ui.formHint, forms.formHint)}>
-            {t('账号由管理员创建；忘记密码请联系管理员重置。')}
-          </p>
+          <p className={ui.formHint}>{t('账号由管理员创建；忘记密码请联系管理员重置。')}</p>
         </main>
       </div>
     </div>

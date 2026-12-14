@@ -9,7 +9,6 @@ import { empty, originOf, protocols } from './constants';
 import type { ModelForm } from './constants';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './models.module.css';
 
 export function ConfigForm({
@@ -85,8 +84,8 @@ export function ConfigForm({
       </div>
       <form onSubmit={save}>
         <fieldset disabled={pending}>
-          <div className={cx(ui.formGrid, forms.formGrid)}>
-            <label className={cx(ui.field, forms.field)}>
+          <div className={ui.formGrid}>
+            <label className={ui.field}>
               {t('配置名称')}
               <input
                 required
@@ -96,7 +95,7 @@ export function ConfigForm({
                 placeholder={t('例如：经营分析模型')}
               />
             </label>
-            <label className={cx(ui.field, forms.field)}>
+            <label className={ui.field}>
               {t('模型名称')}
               <input
                 required
@@ -107,7 +106,7 @@ export function ConfigForm({
               />
             </label>
           </div>
-          <label className={cx(ui.field, forms.field)}>
+          <label className={ui.field}>
             {t('接口协议')}
             <select
               value={form.protocol}
@@ -120,7 +119,7 @@ export function ConfigForm({
               ))}
             </select>
           </label>
-          <label className={cx(ui.field, forms.field)}>
+          <label className={ui.field}>
             {t('API 根地址')}
             <input
               required
@@ -131,8 +130,8 @@ export function ConfigForm({
               placeholder={protocols[form.protocol].placeholder}
             />
           </label>
-          <p className={cx(ui.formHint, forms.formHint)}>{t(protocols[form.protocol].hint)}</p>
-          <label className={cx(ui.field, forms.field)}>
+          <p className={ui.formHint}>{t(protocols[form.protocol].hint)}</p>
+          <label className={ui.field}>
             API Key
             <input
               type="password"
@@ -148,9 +147,9 @@ export function ConfigForm({
               }
             />
           </label>
-          <p className={cx(ui.formHint, forms.formHint)}>{t('密钥在后端加密保存，不会回显。')}</p>
+          <p className={ui.formHint}>{t('密钥在后端加密保存，不会回显。')}</p>
           {item?.has_api_key && (
-            <label className={cx(css.checkField, ui.checkField, forms.checkField)}>
+            <label className={cx(css.checkField, ui.checkField)}>
               <input
                 type="checkbox"
                 checked={clear}
@@ -164,8 +163,8 @@ export function ConfigForm({
           )}
           <details className={ui.advancedSettings}>
             <summary>{t('高级设置')}</summary>{' '}
-            <div className={cx(ui.formGrid, forms.formGrid)}>
-              <label className={cx(ui.field, forms.field)}>
+            <div className={ui.formGrid}>
+              <label className={ui.field}>
                 {t('请求超时（秒）')}
                 <input
                   type="number"
@@ -176,7 +175,7 @@ export function ConfigForm({
                   onChange={e => change('timeout_seconds', Number(e.target.value))}
                 />
               </label>
-              <label className={cx(ui.field, forms.field)}>
+              <label className={ui.field}>
                 {t('输出长度参数')}
                 <select
                   value={form.token_limit_parameter}
@@ -193,8 +192,8 @@ export function ConfigForm({
                 </select>
               </label>
             </div>
-            <p className={cx(ui.formHint, forms.formHint)}>{t('仅在服务支持时设置长度参数。')}</p>
-            <label className={cx(ui.field, forms.field)}>
+            <p className={ui.formHint}>{t('仅在服务支持时设置长度参数。')}</p>
+            <label className={ui.field}>
               {t('审稿模型（可选）')}
               <input
                 maxLength={200}
@@ -203,7 +202,7 @@ export function ConfigForm({
                 placeholder={t('同一服务上更便宜的模型 ID，留空不审稿')}
               />
             </label>
-            <p className={cx(ui.formHint, forms.formHint)}>
+            <p className={ui.formHint}>
               {t(
                 '报告校验通过后用该模型独立审读正文，发现方向不符或结论过度时触发一次局部修复；使用相同地址、密钥和授权范围。',
               )}
@@ -222,7 +221,7 @@ export function ConfigForm({
                   '发送汇总指标、质量摘要、所选商品信息、追问原文、最近三轮回答和与报告周期重叠的商家备注，不发送原始订单。',
                 )}
               </p>
-              <label className={cx(ui.field, forms.field)}>
+              <label className={ui.field}>
                 {t('商品信息范围')}
                 <select
                   value={form.product_name_mode}
@@ -234,7 +233,7 @@ export function ConfigForm({
                   <option value="include_names">{t('SKU 与商品名称')}</option>
                 </select>
               </label>
-              <label className={cx(css.checkField, ui.checkField, forms.checkField)}>
+              <label className={cx(css.checkField, ui.checkField)}>
                 <input
                   required
                   type="checkbox"
@@ -245,7 +244,7 @@ export function ConfigForm({
               </label>
             </div>
           </div>
-          <label className={cx(css.checkField, ui.checkField, forms.checkField)}>
+          <label className={cx(css.checkField, ui.checkField)}>
             <input
               type="checkbox"
               checked={form.is_default}
@@ -254,12 +253,12 @@ export function ConfigForm({
             {t('设为默认模型')}
           </label>
           <ErrorNotice error={error} />
-          <div className={cx(ui.formActions, forms.formActions)}>
+          <div className={ui.formActions}>
             <button className={ui.primary} disabled={!consent || pending}>
               {pending && <LoaderCircle size={16} className={ui.spin} />}
               {t('保存配置')}
             </button>
-            <button type="button" className={cx(ui.secondary, forms.secondary)} onClick={onCancel}>
+            <button type="button" className={ui.secondary} onClick={onCancel}>
               {t('取消')}
             </button>
           </div>

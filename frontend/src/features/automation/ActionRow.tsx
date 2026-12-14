@@ -7,7 +7,6 @@ import { followupStates, metricNames, priorityNames, statusNames } from './const
 import type { ActionItem } from './types';
 import { cx } from '../../lib/cx';
 import ui from '../../components/ui.module.css';
-import forms from '../../components/forms.module.css';
 import css from './automation.module.css';
 
 export function ActionRow({
@@ -64,7 +63,7 @@ export function ActionRow({
         </small>
       </div>
       <div className={css.actionControls}>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('状态')}
           <select
             value={item.status}
@@ -78,7 +77,7 @@ export function ActionRow({
             ))}
           </select>
         </label>
-        <label className={cx(css.field, ui.field, forms.field)}>
+        <label className={cx(css.field, ui.field)}>
           {t('备注')}
           <input
             maxLength={500}
@@ -90,7 +89,7 @@ export function ActionRow({
         </label>
         <button
           type="button"
-          className={cx(ui.secondary, forms.secondary)}
+          className={ui.secondary}
           disabled={pending || note === (item.note ?? '')}
           onClick={() => void save({ note })}
         >
