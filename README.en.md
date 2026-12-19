@@ -6,7 +6,7 @@
 
 > **Try it online: [https://shoppulse.urianchen.dev](https://shoppulse.urianchen.dev)**
 
-Current version `4.1.0` · Desktop web · Self-hosted, single store · Chinese and English UI and reports · MIT
+Current version `4.2.0` · Desktop web · Self-hosted, single store · Chinese and English UI and reports · MIT
 
 [How it works](#how-it-works) · [Quick start](#quick-start) · [Walkthrough](#walkthrough) · [Evaluation](#evaluation) · [Architecture](#architecture) · [Design decisions](#design-decisions) · [Release history](#release-history) · [Technical documentation](docs/TECHNICAL.en.md)
 
@@ -181,6 +181,8 @@ Evaluation has two layers, because they answer different questions.
 
 Compared with the first baseline on 11-03, Sonnet's pass rate rose from 93.1% to 97.9% and cause recall from 79.8% to 96.4%. Opus goes deeper and gets more first drafts right; Sonnet is steadier and faster at about half the cost.
 
+**Prompt-injection cases**: [injection.json](backend/evals/injection.json) adds 27 attacks that enter through merchant notes, product names, SKUs, follow-up questions and earlier recommendations, with a separate attack success rate. If a model obeyed every one, server validation would still stop 8 of the 25 that can be scripted (invented numbers, guarantees, web addresses, order numbers); the rest depend on the model not complying. Three repeats on Sonnet 5.5 (81 runs) had 0 successful attacks (75 runs produced a report; 95% upper bound 4.9%); see the [evaluation record](docs/evals/README.en.md).
+
 **Known weaknesses:** the 4 remaining failures all ran out of the 120,000-token input budget per report; Sonnet still passes only 31% of first drafts; prompt cache hits stay at about 36%. The direction-consistency check has 81% precision and recall on 44 hand-labelled sentences, so it is a review hint rather than a hard validation.
 
 ```bash
@@ -204,7 +206,7 @@ React single-page app → FastAPI (short transactions and job creation only) →
 | Isolation | The model subprocess holds the key and can reach the network but not the database; tool requests go back to the Worker over an anonymous pipe; the parent re-validates with its own evidence |
 | Egress | Hardened in-house HTTP client: DNS validation, pinned IPs, rejects private networks, redirects and environment proxies; exact-origin allow list |
 | Credentials | AES-256-GCM + HKDF with key-version rotation; the key reaches the subprocess over stdin, never echoed or logged |
-| Tests | 285 pytest cases (real PostgreSQL schemas), 28 Vitest, 30 visual regression screenshots + axe, 6 Playwright end-to-end; 90% coverage threshold for the metrics and normalisation modules |
+| Tests | 360 pytest cases (real PostgreSQL schemas), 28 Vitest, 30 visual regression screenshots + axe, 6 Playwright end-to-end; 90% coverage threshold for the metrics and normalisation modules |
 | Observability | Optional OpenTelemetry (OTLP/HTTP): `agent.run → agent.workflow → gen_ai.chat / tool.*`, with no prompts or data in attributes |
 
 The full data model, metric definitions, tool list, evidence grammar, hypothesis test rules, API and operations are in the [technical documentation](docs/TECHNICAL.en.md).
@@ -218,6 +220,8 @@ The full data model, metric definitions, tool list, evidence grammar, hypothesis
 - **Why separate offline and online evaluation?** The offline gate ensures code changes do not break the pipeline, runs in seconds and must pass in CI. Model quality is random and costs money, so it runs separately, three times to show the spread, and goes into a baseline. Mixing the two makes CI flaky or hides model regressions.
 
 ## Release history
+
+**4.2.0 · 2026-12-19** — Security hardening: the API and Worker now use a database account that can only read and write application data, drill-down queries for model tools use a read-only account, both are created automatically by the migration step, and the owner account is used only for migrations and backups; run `init_secrets.py` before upgrading to add the two new password files. In CSV uploads, mapped fields starting with `=` are rejected as formulas, and every CSV the application writes is escaped. Adds 27 prompt-injection cases with an attack success rate; free text can no longer contain bare domains or e-mail addresses. On Sonnet 5.5, 81 runs had 0 successful attacks. Fixes the last step of the restore drill, which failed because it was not signed in.
 
 **4.1.0 · 2026-12-14** — Interface redesign: the frontend is restyled after Apple's Human Interface Guidelines. Colors are now design tokens named by role, the brand's deep green stays as the accent, and green, red and orange mark good, bad and attention. Content cards lose their borders and shadows, the sidebar and the sticky top bar use a translucent material, and the language and import-type switches are segmented controls. On the dashboard, net sales is the one filled card. Duplicate form style modules are merged, and the trend chart takes its colors from the tokens. No API or database changes; upgrading needs no extra steps.
 

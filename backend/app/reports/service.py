@@ -164,7 +164,7 @@ def make_drill(dataset_id, snapshot, query):
         from app.metrics.service import load_rows
 
         scoped = scoped_query(query, sku)
-        with Session(db_module.engine()) as db:
+        with db_module.readonly_session() as db:
             dataset = db.get(DatasetVersion, uuid.UUID(dataset_id))
             rows = load_rows(db, dataset, scoped, limit=settings().drill_row_limit)
         if len(rows) > settings().drill_row_limit:

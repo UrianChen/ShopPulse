@@ -9,14 +9,18 @@ x-backend: &backend
     DATABASE_HOST: db
     DATABASE_PORT: 5432
     DATABASE_NAME: shoppulse
-    DATABASE_USER: shoppulse
-    DATABASE_PASSWORD_FILE: /run/secrets/database_password
+    # The API and Worker sign in as an account that can only read and write rows.
+    DATABASE_USER: shoppulse_app
+    DATABASE_PASSWORD_FILE: /run/secrets/database_app_password
+    # Queries made for model tools use an account that can only read order data.
+    DATABASE_READONLY_USER: shoppulse_readonly
+    DATABASE_READONLY_PASSWORD_FILE: /run/secrets/database_readonly_password
     CREDENTIAL_MASTER_KEY_FILE: /run/secrets/credential_master_key
     CREDENTIAL_KEY_VERSION: ${CREDENTIAL_KEY_VERSION:-1}
     CREDENTIAL_OLD_KEYS: "{}"
     MODEL_ALLOWED_ORIGINS: ${MODEL_ALLOWED_ORIGINS:-[]}
     STORAGE_ROOT: /data/shoppulse
-  secrets: [database_password, credential_master_key]
+  secrets: [database_app_password, database_readonly_password, credential_master_key]
   volumes: ["app_data:/data/shoppulse"]
   init: true
   read_only: true
@@ -42,7 +46,16 @@ services:
     restart: unless-stopped
   migrate:
     <<: *backend
-    command: ["alembic", "upgrade", "head"]
+    # The owner account is used only here and for backups: it migrates, then creates or
+    # updates the two restricted accounts (also on volumes that existed before them).
+    environment:
+      <<: *backend-env
+      DATABASE_USER: shoppulse
+      DATABASE_PASSWORD_FILE: /run/secrets/database_password
+      DATABASE_APP_USER: shoppulse_app
+      DATABASE_APP_PASSWORD_FILE: /run/secrets/database_app_password
+    secrets: [database_password, database_app_password, database_readonly_password, credential_master_key]
+    command: ["sh", "-c", "alembic upgrade head && python -m app.db.roles"]
     restart: "no"
   api:
     <<: *backend
@@ -79,6 +92,10 @@ services:
 secrets:
   database_password:
     file: ./secrets/database_password
+  database_app_password:
+    file: ./secrets/database_app_password
+  database_readonly_password:
+    file: ./secrets/database_readonly_password
   credential_master_key:
     file: ./secrets/credential_master_key
 volumes:

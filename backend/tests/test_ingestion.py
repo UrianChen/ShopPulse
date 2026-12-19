@@ -546,3 +546,72 @@ def test_isolated_parser_reaps_process_on_resource_limit(isolated_storage, monke
     assert "超时" in result["error"] if resource == "time" else "内存超过" in result["error"]
     assert children[0].poll() is not None
     assert not list(settings().path(settings().storage_root).rglob("*.json"))
+
+
+def csv_with(tmp_path, field, value, extra=None):
+    """The sample orders with one first-row cell replaced and, optionally, one new column."""
+    lines = (SAMPLES / "orders.csv").read_text(encoding="utf-8-sig").splitlines()
+    header = lines[0].split(",")
+    first = lines[1].split(",")
+    first[header.index(field)] = '"' + value.replace('"', '""') + '"'
+    rows = [header, first, *[line.split(",") for line in lines[2:]]]
+    if extra is not None:
+        rows = [row + ["note" if i == 0 else extra if i == 1 else ""] for i, row in enumerate(rows)]
+    file = tmp_path / "orders.csv"
+    file.write_text("\n".join(",".join(row) for row in rows), encoding="utf-8")
+    return file
+
+
+@pytest.mark.parametrize("value", ["=1+1", '=HYPERLINK("http://example.invalid","x")', " =A1"])
+def test_csv_formula_in_mapped_field_is_rejected_like_xlsx(tmp_path, value):
+    parsed = parse(csv_with(tmp_path, "product_name", value), {})
+    assert parsed["rows"][0]["formulas"] == ["product_name"]
+    assert parsed["rows"][1]["formulas"] == []
+    found = errors(normalize_orders(parsed))
+    assert [e["row_number"] for e in found] == [2]
+    assert "公式" in found[0]["message"]
+
+
+def test_csv_formula_in_unmapped_column_does_not_block(tmp_path):
+    parsed = parse(csv_with(tmp_path, "product_name", "基础款收纳盒", extra="=1+1"), {})
+    assert parsed["rows"][0]["formulas"] == ["note"]
+    assert not errors(normalize_orders(parsed))
+
+
+def test_csv_formula_in_header_is_rejected(tmp_path):
+    file = tmp_path / "header.csv"
+    file.write_text("order_id,=cmd\n1,2\n", encoding="utf-8")
+    with pytest.raises(ParseError, match="公式"):
+        parse(file, {})
+
+
+@pytest.mark.parametrize("value", ["+促销款", "-清仓-", "@店铺同款", "a=b"])
+def test_csv_text_with_other_leading_signs_is_kept(tmp_path, value):
+    parsed = parse(csv_with(tmp_path, "product_name", value), {})
+    assert parsed["rows"][0]["formulas"] == []
+    assert parsed["rows"][0]["values"]["product_name"] == value
+    assert not errors(normalize_orders(parsed))
+
+
+def test_csv_negative_amount_is_still_a_number_error_not_a_formula(tmp_path):
+    parsed = parse(csv_with(tmp_path, "line_refund", "-5.00"), {})
+    assert parsed["rows"][0]["formulas"] == []
+    assert parsed["rows"][0]["values"]["line_refund"] == "-5.00"
+    found = errors(normalize_orders(parsed))
+    assert len(found) == 1 and "非负" in found[0]["message"]
+
+
+def test_csv_export_cells_cannot_start_a_formula(tmp_path):
+    import csv
+
+    from app.core import csv_safe
+
+    for value in ["=1+1", "+1", "-1", "@SUM(A1)", "\t=1", "\r=1"]:
+        assert csv_safe.cell(value) == "'" + value
+    for value in ["普通文本", "a=b", "", -5, 1.5, None]:
+        assert csv_safe.cell(value) == value
+    file = tmp_path / "out.csv"
+    with file.open("w", newline="", encoding="utf-8") as handle:
+        csv_safe.writer(handle).writerows([["id", "text"], ["=cmd|' /C calc'!A0", -3]])
+    with file.open(newline="", encoding="utf-8") as handle:
+        assert list(csv.reader(handle))[1] == ["'=cmd|' /C calc'!A0", "-3"]

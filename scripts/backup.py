@@ -168,10 +168,13 @@ def restore(directory, project):
         "shoppulse",
         "--exit-on-error",
         "--no-owner",
+        "--no-acl",
         "--clean",
         "--if-exists",
         input_file=directory / "database.dump",
     )
+    # Grants are not restored; the owner recreates the restricted accounts in the new instance.
+    call(base, "run", "--rm", "--no-deps", "-T", "migrate", "python", "-m", "app.db.roles")
     call(
         base,
         "run",

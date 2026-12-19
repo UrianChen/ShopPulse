@@ -90,7 +90,9 @@ def parse(path: Path, config: dict, max_rows: int = 100000) -> dict:
                     for row in csv.reader(
                         source, delimiter=config.get("delimiter", ","), strict=True
                     ):
-                        yield [value.strip() for value in row], [], []
+                        values = [value.strip() for value in row]
+                        # CSV has no formula cells; a leading "=" is what a spreadsheet would run.
+                        yield values, [i for i, v in enumerate(values) if v.startswith("=")], []
             except (UnicodeError, csv.Error):
                 raise ParseError("CSV 编码、分隔符或单元格长度不正确，请调整解析选项。") from None
 

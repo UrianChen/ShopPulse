@@ -297,6 +297,9 @@ FORBIDDEN = re.compile(
     r"million|billion|percent|double|triple|half|quarter|guarantee[sd]?)\b",
     re.I,
 )
+# Bare domains and e-mail addresses send the reader elsewhere just like URLs. Lower case only, so a
+# missing space after a full stop ("refunds.Check") is not mistaken for one.
+ADDRESS = re.compile(r"[a-z0-9][a-z0-9-]+\.[a-z]{2,}(?![a-z0-9])|[\w.+-]+@[\w-]+", re.A)
 ESTIMATED = {"zh": "（估算）", "en": " (est.)"}
 # Templates often put spaces around placeholders ("走势为 {{d}}"); between two Chinese characters
 # they are noise. Spaces next to Latin text or numbers ("USD 23,780.74") are kept.
@@ -472,7 +475,7 @@ def free_text_issues(text, at, ctx, limit=300):
         return [issue(at, "EMPTY_TEXT")]
     if len(text) > limit:
         return [issue(at, "TEXT_TOO_LONG", f"max {limit} characters")]
-    word = FORBIDDEN.search(text)
+    word = FORBIDDEN.search(text) or ADDRESS.search(text)
     numeral = next((c for c in NON_QUANTITY_WORDS.sub("", text) if c.isnumeric()), None)
     if word or numeral:
         # Names only what the rule matched, so a repair can act on it without echoing the reply.

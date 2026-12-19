@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     database_name: str = "shoppulse"
     database_user: str = "shoppulse"
     database_password_file: str = "secrets/database_password"
+    # Tool queries (SKU drill-down) connect as this SELECT-only account when it is set.
+    database_readonly_user: str = ""
+    database_readonly_password_file: str = "secrets/database_readonly_password"
+    # Only read by `python -m app.db.roles`, which the owner account runs after migrating.
+    database_app_user: str = ""
+    database_app_password_file: str = "secrets/database_app_password"
     credential_master_key_file: str = "secrets/credential_master_key"
     credential_key_version: int = Field(default=1, ge=1)
     credential_old_keys: dict[int, str] = Field(default_factory=dict)
@@ -82,22 +88,29 @@ class Settings(BaseSettings):
         return value
 
     def validate_secrets(self) -> None:
-        for filename in (
-            self.database_password_file,
-            self.credential_master_key_file,
-        ):
+        names = [self.database_password_file, self.credential_master_key_file]
+        if self.database_readonly_user:
+            names.append(self.database_readonly_password_file)
+        for filename in names:
             self.secret(filename)
 
-    @property
-    def database_url(self) -> URL:
+    def _url(self, user: str, password_file: str) -> URL:
         return URL.create(
             "postgresql+psycopg",
-            username=self.database_user,
-            password=self.secret(self.database_password_file),
+            username=user,
+            password=self.secret(password_file),
             host=self.database_host,
             port=self.database_port,
             database=self.database_name,
         )
+
+    @property
+    def database_url(self) -> URL:
+        return self._url(self.database_user, self.database_password_file)
+
+    @property
+    def readonly_database_url(self) -> URL:
+        return self._url(self.database_readonly_user, self.database_readonly_password_file)
 
 
 @lru_cache

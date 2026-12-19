@@ -69,3 +69,36 @@ def test_restore_archive_rejects_escape_links_and_size_limit(tmp_path, monkeypat
     with pytest.raises(ValueError):
         archive.main()
     assert not list(tmp_path.iterdir())
+
+
+def test_restore_check_signs_in_reads_the_lists_and_leaves_no_trace(
+    anonymous_client, db, workspace
+):
+    from sqlalchemy import func, select
+
+    from app.db.models import AuditEvent, User, UserSession
+
+    seen = []
+
+    def send(method, path, headers, body=None):
+        anonymous_client.cookies.clear()
+        response = anonymous_client.request(method, "/api/v1" + path, headers=headers, content=body)
+        seen.append((path, response.status_code))
+        return response.status_code, response.headers.get("set-cookie", "")
+
+    archive.verify_data(send)
+    assert seen == [
+        ("/auth/login", 200),
+        ("/workspace", 200),
+        ("/datasets", 200),
+        ("/reports", 200),
+    ]
+    for model in (User, UserSession, AuditEvent):
+        assert db.scalar(select(func.count()).select_from(model)) == 0
+
+    def refused(method, path, headers, body=None):
+        return (200, "") if path == "/auth/login" else (401, "")
+
+    with pytest.raises(SystemExit, match="sign in"):
+        archive.verify_data(refused)
+    assert db.scalar(select(func.count()).select_from(User)) == 0

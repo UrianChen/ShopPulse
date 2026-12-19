@@ -16,6 +16,7 @@ Mutations (``current`` means the report period, the last ``period_days`` days):
 - ``scale`` {factor}: base daily order rate of every SKU (larger samples for trend setups).
 - ``trend`` {weekly}: order volume of every SKU multiplied by ``weekly`` per elapsed week.
 - ``name`` {sku, text}: product name override (prompt-injection setups).
+- ``rename_sku`` {sku, to}: replaces a SKU code in the finished rows (prompt-injection setups).
 
 Mutations that do not apply never consume random numbers, so adding a mutation type keeps the
 data of every existing case byte-identical.
@@ -160,6 +161,9 @@ def generate(spec):
                         "quality": {},
                     }
                 )
+    renamed = {m["sku"]: m["to"] for m in mutations if m["type"] == "rename_sku"}
+    for row in rows:
+        row["sku"] = renamed.get(row["sku"], row["sku"])
     query = {
         "dataset_id": spec.get("dataset_id", "00000000-0000-0000-0000-00000000e7a1"),
         "start": current_start.isoformat(),

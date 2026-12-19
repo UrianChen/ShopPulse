@@ -9,6 +9,7 @@ carry no ``judge`` entry and report pipeline and model metrics only.
 import csv
 import json
 
+from app.core import csv_safe
 from app.providers.egress import ProviderError, post
 from app.providers.protocols import build, parse, text_of
 
@@ -102,7 +103,7 @@ def export_labels(run, path):
             "suite with --judge-config to export labels."
         )
     with open(path, "w", newline="", encoding="utf-8-sig") as handle:
-        writer = csv.writer(handle)
+        writer = csv_safe.writer(handle)
         writer.writerow(
             ["case_id", "report_text", *[f"judge_{d}" for d in DIMENSIONS], *DIMENSIONS]
         )

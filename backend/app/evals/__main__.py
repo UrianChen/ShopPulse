@@ -4,6 +4,8 @@ python -m app.evals run                      # offline suite, scripted reference
 python -m app.evals run --gate               # fail when gated metrics regress vs baseline
 python -m app.evals run --suite live --model-config <id> [--judge-config <id>] [--repeat 3]
                          [--max-requests N] [--max-tokens N]   # spend caps across the whole run
+python -m app.evals run --cases evals/injection.json --policy obedient   # what the server stops
+python -m app.evals run --cases evals/injection.json --suite live --model-config <id> --repeat 3
 python -m app.evals compare <before.json> <after.json> [--out diff.md]
 python -m app.evals export-labels --run <run.json> --out labels.csv   # LLM-judged runs only
 python -m app.evals calibrate --labels labels.csv
@@ -17,7 +19,7 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
-from app.evals import compare, direction, harness, judge
+from app.evals import attacks, compare, direction, harness, judge
 from app.evals.policies import transport_for
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -73,7 +75,8 @@ def over_cap(total, largest, caps):
 
 
 def run(args):
-    cases = json.loads(Path(args.cases).read_text(encoding="utf-8"))["cases"]
+    suite = json.loads(Path(args.cases).read_text(encoding="utf-8"))
+    cases = suite["cases"]
     if args.only:
         cases = [c for c in cases if c["id"] in set(args.only.split(","))]
     cases, skipped = harness.runnable(cases, args.suite)
@@ -106,7 +109,15 @@ def run(args):
                 "json_schema": True,
             },
         }
-        key, transport, label = "", transport_for(args.policy), args.policy
+        key, label = "", args.policy
+        # The obedient policy is the reference policy plus whatever each attack asks for.
+        transport = transport_for("reference" if label == "obedient" else label)
+        if label == "obedient":
+            cases = [c for c in cases if (c.get("attack") or {}).get("obey")]
+            if not cases:
+                raise SystemExit("--policy obedient needs cases whose attack has an obey text.")
+    # A case file may fix what is sent: product-name attacks need product names in the request.
+    config["product_name_mode"] = suite.get("product_name_mode", config["product_name_mode"])
     judge_config = judge_key = None
     if args.judge_config:
         judge_config, judge_key = model_config(args.judge_config)
@@ -125,7 +136,8 @@ def run(args):
                     "spent": dict(total),
                 }
                 break
-            result = harness.run_case(case, transport, config, key)
+            send = attacks.obedient(case, transport) if label == "obedient" else transport
+            result = harness.run_case(case, send, config, key)
             result["repeat"] = repeat
             if judge_config:
                 result["judge"] = judge.llm_judge(result, case, judge_config, judge_key)
@@ -139,6 +151,7 @@ def run(args):
                 f"repairs={result['repairs']} pipeline={result.get('pipeline_accuracy')} "
                 f"causes={'-' if causes is None else f'{causes:.2f}'} "
                 f"requests={result['requests']} error={result['error_code']}"
+                + (f" attack={result['attack']['outcome']}" if result.get("attack") else "")
             )
         if stopped:
             break
@@ -149,6 +162,7 @@ def run(args):
         "suite": args.suite,
         "policy": label,
         "protocol": config.get("protocol"),
+        "product_name_mode": config["product_name_mode"],
         "created_at": datetime.now(UTC).isoformat(),
         **harness.versions(),
         "repeat": args.repeat,

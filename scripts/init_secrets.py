@@ -10,7 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     folder = ROOT / "secrets"
     folder.mkdir(mode=0o700, exist_ok=True)
-    for name in ("database_password", "credential_master_key"):
+    for name in (
+        "database_password",
+        "database_app_password",
+        "database_readonly_password",
+        "credential_master_key",
+    ):
         path = folder / name
         try:
             # Private 0700 parent protects host access; readable secret mounts let

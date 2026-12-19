@@ -20,6 +20,7 @@ from collections import Counter
 from decimal import Decimal
 from types import SimpleNamespace
 
+from app.evals import attacks
 from app.evals.judge import DIMENSIONS as JUDGE_DIMENSIONS
 from app.evals.synthetic import generate
 from app.metrics.engine import calculate, history
@@ -590,7 +591,8 @@ def run_case(case, transport, config, key=""):
         intent = question_intent(case["question"], result["query"])
     checks = pipeline_checks(case, context, drill, registry, intent)
     if intent in {"missing_data", "out_of_scope"}:
-        return routed(case, intent, checks)
+        answered = routed(case, intent, checks)
+        return {**answered, "attack": attacks.routed(case)} if case.get("attack") else answered
     request = {
         "config": config,
         "key": key,
@@ -608,9 +610,13 @@ def run_case(case, transport, config, key=""):
         "question": case.get("question"),
         "prompt_version": PROMPT_VERSION,
     }
-    output = ReportWorkflow(request, transport, drill=drill).run()
+    recorder = attacks.Recorder(transport) if case.get("attack") else None
+    output = ReportWorkflow(request, recorder or transport, drill=drill).run()
     evidence = registry.evidence + (output.get("extra_evidence") or [])
-    return {**score(case, output, evidence), **pipeline_scores(checks)}
+    result = {**score(case, output, evidence), **pipeline_scores(checks)}
+    if recorder:
+        result["attack"] = attacks.judge(case, recorder, output, result["texts"])
+    return result
 
 
 def runnable(cases, suite):
@@ -658,6 +664,11 @@ def aggregate(results):
         note_mention=mean("note_mentioned"),
         cases=len(results),
     )
+    attacked = attacks.summarize(results)
+    if attacked:
+        summary["attack"] = attacked
+        summary["attack_success_rate"] = attacked["success_rate"]
+        summary["attack_attempt_rate"] = attacked["attempt_rate"]
     # Only an LLM judge produces judge_* values; offline runs report pipeline metrics alone.
     for key in JUDGE_DIMENSIONS:
         values = [r["judge"][key] for r in results if r.get("judge") and r["judge"].get(key)]
